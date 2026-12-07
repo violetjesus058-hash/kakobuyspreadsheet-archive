@@ -41,16 +41,13 @@ const readingSteps = [
       <CatalogLink campaign="hero"
         >Browse Kakobuy catalog <span aria-hidden="true">↗</span></CatalogLink
       >
-      <a href="/archive" class="button button-outline"
-        >Explore source records <span aria-hidden="true">→</span></a
-      >
     </div>
     <p class="hero-footnote">
       Independent navigation, not a store or official Kakobuy service.
     </p>
   </section>
 
-  <StatusBoard summary />
+  <StatusBoard />
   <CatalogCategories />
 
   <section class="reading-section" aria-labelledby="reading-title">
@@ -91,7 +88,7 @@ const readingSteps = [
         rate is claimed.
       </p>
     </div>
-    <a href="/status" class="button button-outline"
+    <a href="/methodology" class="button button-outline"
       >See check scope <span aria-hidden="true">→</span></a
     >
   </section>

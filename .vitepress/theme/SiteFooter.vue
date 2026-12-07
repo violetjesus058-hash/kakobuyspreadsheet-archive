@@ -6,21 +6,7 @@ import {
   footerBrands,
 } from "./site-data.js";
 import { catalog, productRel, communityRel } from "./logic.mjs";
-
-const browseLinks = [
-  { label: "Complete archive", href: "/archive" },
-  { label: "Master sheets", href: "/types/master-sheets" },
-  { label: "Category indexes", href: "/types/category-indexes" },
-  { label: "Batch logs", href: "/types/batch-logs" },
-  { label: "Community curations", href: "/types/community-curations" },
-];
-
-const helpLinks = [
-  { label: "Methodology", href: "/methodology" },
-  { label: "Source status", href: "/status" },
-  { label: "Changelog", href: "/changelog" },
-  { label: "Submit a source", href: "/submit-source" },
-];
+import { browseLinks, helpLinks } from "./navigation-data.js";
 
 const year = new Date().getFullYear();
 </script>

@@ -7,8 +7,14 @@ import {
   footerCategories,
   footerBrands,
   faq,
+  discord,
 } from "../.vitepress/theme/site-data.js";
 import { catalogCategories } from "../.vitepress/theme/catalog-data.js";
+import {
+  browseLinks,
+  helpLinks,
+  headerMenuGroups,
+} from "../.vitepress/theme/navigation-data.js";
 import {
   catalog,
   filterRecords,
@@ -17,6 +23,7 @@ import {
   allRevisions,
   validChanges,
   productRel,
+  communityRel,
   recordPath,
 } from "../.vitepress/theme/logic.mjs";
 import {
@@ -143,6 +150,236 @@ const hasClass = (node, name) =>
     .includes(name);
 const normalizedText = (node) => text(node).replace(/\s+/g, " ").trim();
 const withClass = (node, name) => find(node, (n) => hasClass(n, name));
+const removedStatusClasses = [
+  "status-board",
+  "status-detailed",
+  "stats-strip",
+  "status-caption",
+  "scope-notice",
+  "audit-ledger",
+  "status-legend",
+];
+function assertNoRemovedRoutes(view) {
+  for (const anchor of find(view.root, (n) => n.type === "a")) {
+    const url = new URL(
+      anchor.props.href,
+      "https://kakobuyspreadsheet-archive.com",
+    );
+    if (url.origin === "https://kakobuyspreadsheet-archive.com")
+      assert.ok(
+        !["/archive", "/status"].includes(
+          decodeURIComponent(url.pathname)
+            .replace(/\/+$/, "")
+            .replace(/\.html$/, ""),
+        ),
+        "Removed internal route: " + anchor.props.href,
+      );
+  }
+  for (const removedCopy of [
+    "Kakobuy Spreadsheet Archive — Browse Source Dossiers",
+    "Source Check Status | Kakobuy Spreadsheet Archive",
+    "Source accessions",
+    "Source check status",
+    "What has actually been checked?",
+    "Interpret the date as an observation",
+    "MEASUREMENT BOUNDARY",
+    "A readable source is not a verified inventory.",
+    "No automated or continuous monitoring runs here.",
+    "availability rate: not measured",
+  ])
+    assert.ok(
+      !normalizedText(view.root)
+        .toLowerCase()
+        .includes(removedCopy.toLowerCase()),
+      removedCopy,
+    );
+  for (const name of removedStatusClasses)
+    assert.equal(
+      withClass(view.root, name).length,
+      0,
+      "Removed status layout: " + name,
+    );
+}
+function assertBreadcrumbs(view, currentLabel) {
+  const breadcrumbs = withClass(view.root, "breadcrumbs");
+  assert.equal(breadcrumbs.length, 1);
+  assert.deepEqual(
+    find(breadcrumbs[0], (n) => n.type === "a").map((n) => n.props.href),
+    ["/"],
+  );
+  assert.equal(
+    normalizedText(breadcrumbs[0]),
+    "Archive home / " + currentLabel,
+  );
+}
+const expectedBrowseLinks = [
+  { label: "Master sheets", href: "/types/master-sheets" },
+  { label: "Category indexes", href: "/types/category-indexes" },
+  { label: "Batch logs", href: "/types/batch-logs" },
+  { label: "Community curations", href: "/types/community-curations" },
+];
+const expectedHelpLinks = [
+  { label: "Methodology", href: "/methodology" },
+  { label: "Changelog", href: "/changelog" },
+  { label: "Submit a source", href: "/submit-source" },
+];
+assert.deepEqual(browseLinks, expectedBrowseLinks);
+assert.deepEqual(helpLinks, expectedHelpLinks);
+assert.equal(footerCategories.length, 10);
+assert.equal(new Set(footerCategories.map((item) => item.value)).size, 10);
+assert.equal(communityRel, "noopener noreferrer");
+const expectedHeaderGroups = [
+  {
+    key: "categories",
+    label: "Explore categories",
+    links: footerCategories.map((item) => ({
+      label: item.label,
+      href: catalog({ category: item.value }, "nav_category"),
+      target: "_blank",
+      rel: productRel,
+    })),
+  },
+  { key: "archive", label: "Browse the archive", links: expectedBrowseLinks },
+  {
+    key: "help",
+    label: "Help & contribute",
+    links: [
+      ...expectedHelpLinks,
+      {
+        label: "Submit a source / report a dead link",
+        href: discord,
+        target: "_blank",
+        rel: communityRel,
+      },
+    ],
+  },
+];
+assert.deepEqual(headerMenuGroups, expectedHeaderGroups);
+assert.equal(headerMenuGroups[1].links, browseLinks, "Shared browse array");
+const navigationLabel = (node) =>
+  normalizedText(node).replace(/\s*[⌄↗](?:\s*\(external, new tab\))?\s*$/, "");
+function assertNavigationLinks(container, expected) {
+  const anchors = find(container, (node) => node.type === "a");
+  assert.equal(anchors.length, expected.length);
+  for (const [index, item] of expected.entries()) {
+    const anchor = anchors[index];
+    assert.equal(navigationLabel(anchor), item.label);
+    assert.equal(anchor.props.href, item.href);
+    assert.equal(anchor.props.target, item.target);
+    assert.equal(anchor.props.rel, item.rel);
+  }
+  return anchors;
+}
+const headerTrigger = (view, key) =>
+  find(view.root, (node) => node.props.id === "header-trigger-" + key)[0];
+const headerPanel = (view, key) =>
+  find(view.root, (node) => node.props.id === "header-panel-" + key)[0];
+function assertHeaderState(view, openKey = null) {
+  assert.equal(withClass(view.root, "header-menu-groups").length, 1);
+  assert.equal(withClass(view.root, "header-menu-group").length, 3);
+  assert.equal(withClass(view.root, "header-menu-trigger").length, 3);
+  assert.equal(withClass(view.root, "header-menu-panel").length, 3);
+  for (const group of expectedHeaderGroups) {
+    const trigger = headerTrigger(view, group.key);
+    const panel = headerPanel(view, group.key);
+    assert.ok(trigger, "Trigger ID exists: " + group.key);
+    assert.ok(panel, "Controlled panel ID exists: " + group.key);
+    assert.equal(trigger.type, "button");
+    assert.equal(trigger.props.type, "button");
+    assert.equal(navigationLabel(trigger), group.label);
+    assert.equal(trigger.props["aria-controls"], panel.props.id);
+    assert.equal(panel.props["aria-labelledby"], trigger.props.id);
+    const isOpen = group.key === openKey;
+    assert.equal(trigger.props["aria-expanded"], isOpen);
+    assert.equal(panel.props.hidden, !isOpen);
+    assert.equal(
+      panel.style.display !== "none",
+      isOpen,
+      "Actual Vue v-show state",
+    );
+  }
+}
+function assertHeaderLinks(view) {
+  const groups = withClass(view.root, "header-menu-group");
+  for (const [index, expected] of expectedHeaderGroups.entries()) {
+    const panel = headerPanel(view, expected.key);
+    assert.equal(
+      withClass(groups[index], "header-menu-trigger")[0],
+      headerTrigger(view, expected.key),
+    );
+    assert.equal(withClass(groups[index], "header-menu-panel")[0], panel);
+    assert.equal(find(panel, (node) => node.type === "ul").length, 1);
+    assert.equal(
+      find(panel, (node) => node.type === "li").length,
+      expected.links.length,
+    );
+    const anchors = assertNavigationLinks(panel, expected.links);
+    for (const anchor of anchors) {
+      assert.equal(anchor.parent.type, "li");
+      assert.equal(anchor.parent.parent.type, "ul");
+    }
+    if (expected.key === "categories") {
+      for (const [categoryIndex, category] of footerCategories.entries()) {
+        const anchor = anchors[categoryIndex];
+        const url = new URL(anchor.props.href);
+        assert.equal(
+          url.origin + url.pathname,
+          "https://productsite-8wf.pages.dev/",
+        );
+        assert.equal(url.hash, "");
+        assert.deepEqual(
+          [...url.searchParams],
+          [
+            ["view", "styles"],
+            ["platform", "kakobuy"],
+            ["category", category.value],
+            ["utm_source", "kakobuy_archive"],
+            ["utm_medium", "referral"],
+            ["utm_campaign", "nav_category"],
+          ],
+        );
+        assert.equal(anchor.props.target, "_blank");
+        assert.equal(
+          anchor.props.rel,
+          "nofollow sponsored noopener noreferrer",
+        );
+      }
+    }
+  }
+  assertNoRemovedRoutes(view);
+}
+async function toggleHeader(view, key) {
+  const trigger = headerTrigger(view, key);
+  trigger.props.onClick({ currentTarget: trigger });
+  await nextTick();
+}
+function assertFooterNavigation(view) {
+  for (const group of expectedHeaderGroups) {
+    const footerKey = group.key === "archive" ? "browse" : group.key;
+    const groups = find(
+      view.root,
+      (node) =>
+        node.type === "nav" &&
+        node.props["aria-labelledby"] === "archive-footer-" + footerKey,
+    );
+    assert.equal(groups.length, 1);
+    assert.equal(
+      normalizedText(find(groups[0], (node) => node.type === "h2")[0]),
+      group.label,
+    );
+    const expected =
+      group.key === "categories"
+        ? group.links.map((link, index) => ({
+            ...link,
+            href: catalog(
+              { category: footerCategories[index].value },
+              "footer_category",
+            ),
+          }))
+        : group.links;
+    assertNavigationLinks(groups[0], expected);
+  }
+}
 assert.equal(catalogCategories.length, 8, "Eight original category shortcuts");
 assert.equal(new Set(catalogCategories.map((item) => item.key)).size, 8);
 for (const item of catalogCategories) {
@@ -220,21 +457,40 @@ function assertCategoryCards(view) {
     copy,
     /External catalog links are separate from the archive's source records/,
   );
+  const heading = withClass(view.root, "category-heading");
+  assert.equal(heading.length, 1);
+  const introduction = find(heading[0], (n) => n.type === "p").at(-1);
+  assert.ok(
+    normalizedText(introduction).endsWith(
+      "Compare the original link and your own order QC before committing.",
+    ),
+  );
+  assert.ok(!copy.includes("Inspect source context in the archive"));
+  assertNoRemovedRoutes(view);
 }
 function assertSummaryCards(view) {
   const stats = archiveStats(records);
   const expected = [
-    ["/archive", String(stats.total), "Source dossiers"],
-    ["#categories", String(catalogCategories.length), "Category shortcuts"],
-    ["/status", dateLabel(stats.lastCheck), "Last source check"],
+    ["div", undefined, String(stats.total), "Source dossiers"],
+    [
+      "a",
+      "#categories",
+      String(catalogCategories.length),
+      "Category shortcuts",
+    ],
+    ["div", undefined, dateLabel(stats.lastCheck), "Last source check"],
   ];
   const cards = withClass(view.root, "summary-card");
   assert.equal(cards.length, 3);
   assert.equal(withClass(view.root, "summary-board").length, 1);
-  for (const [index, [href, value, label]] of expected.entries()) {
+  for (const [index, [tag, href, value, label]] of expected.entries()) {
     const card = cards[index];
-    assert.equal(card.type, "a");
+    assert.equal(card.type, tag);
     assert.equal(card.props.href, href);
+    if (href === undefined) {
+      assert.equal(Object.hasOwn(card.props, "href"), false);
+      assert.equal(find(card, (n) => n.type === "a").length, 0);
+    }
     const values = withClass(card, "summary-value");
     const labels = withClass(card, "summary-label");
     assert.equal(values.length, 1);
@@ -242,8 +498,7 @@ function assertSummaryCards(view) {
     assert.equal(normalizedText(values[0]), value);
     assert.equal(normalizedText(labels[0]), label);
   }
-  assert.equal(withClass(view.root, "stats-strip").length, 0);
-  assert.equal(withClass(view.root, "audit-ledger").length, 0);
+  assertNoRemovedRoutes(view);
 }
 
 const rows = (view) =>
@@ -272,13 +527,113 @@ function compliantCatalogAnchors(view) {
   }
 }
 try {
+  let navigations = 0;
+  const header = await mount("HeaderNavigation", {
+    onNavigate: () => navigations++,
+  });
+  assertHeaderState(header);
+  assertHeaderLinks(header);
+  for (const group of expectedHeaderGroups) {
+    await toggleHeader(header, group.key);
+    assertHeaderState(header, group.key);
+    await toggleHeader(header, group.key);
+    assertHeaderState(header);
+  }
+  // Switching groups keeps exactly one panel open, not independent disclosures.
+  for (const group of expectedHeaderGroups) {
+    await toggleHeader(header, group.key);
+    assertHeaderState(header, group.key);
+  }
+  const menuRoot = withClass(header.root, "header-menu-groups")[0];
+  menuRoot.props.onKeydown({ key: "Enter" });
+  await nextTick();
+  assertHeaderState(header, "help");
+  menuRoot.props.onKeydown({ key: "Escape" });
+  await nextTick();
+  assertHeaderState(header);
+  assert.equal(
+    headerTrigger(header, "help").focused,
+    true,
+    "Escape restores the last trigger's focus",
+  );
+  assert.notEqual(headerTrigger(header, "categories").focused, true);
+  assert.notEqual(headerTrigger(header, "archive").focused, true);
+  assert.equal(navigations, 0, "Menu controls must not emit navigation");
+  // Exercise selection of every internal and external destination, while open.
+  for (const group of expectedHeaderGroups) {
+    const anchors = find(
+      headerPanel(header, group.key),
+      (node) => node.type === "a",
+    );
+    for (const anchor of anchors) {
+      await toggleHeader(header, group.key);
+      assertHeaderState(header, group.key);
+      const before = navigations;
+      anchor.props.onClick();
+      await nextTick();
+      assertHeaderState(header);
+      assert.equal(
+        navigations,
+        before + 1,
+        "Each selected link emits navigate once",
+      );
+    }
+  }
+  assert.equal(
+    navigations,
+    expectedHeaderGroups.reduce(
+      (total, group) => total + group.links.length,
+      0,
+    ),
+  );
+  await toggleHeader(header, "categories");
+  menuRoot.props.onFocusout({ relatedTarget: null });
+  await nextTick();
+  assertHeaderState(header);
+
+  // The existing harness exposes reactive component props through the Vue app.
+  await toggleHeader(header, "archive");
+  header.app._instance.props.mobileOpen = true;
+  await nextTick();
+  assertHeaderState(header);
+  await toggleHeader(header, "help");
+  header.app._instance.props.mobileOpen = false;
+  await nextTick();
+  assertHeaderState(header);
+  await toggleHeader(header, "categories");
+  header.app._instance.props.currentPath = "/methodology";
+  await nextTick();
+  assertHeaderState(header);
+  const currentLinks = find(
+    header.root,
+    (node) => node.type === "a" && node.props["aria-current"] === "page",
+  );
+  assert.equal(currentLinks.length, 1);
+  assert.equal(currentLinks[0].props.href, "/methodology");
+
+  const otherHeader = await mount("HeaderNavigation");
+  assertHeaderState(otherHeader);
+  await toggleHeader(header, "categories");
+  await toggleHeader(otherHeader, "help");
+  assertHeaderState(header, "categories");
+  assertHeaderState(otherHeader, "help");
+  await toggleHeader(header, "categories");
+  assertHeaderState(header);
+  assertHeaderState(otherHeader, "help");
+  otherHeader.app.unmount();
+  header.app.unmount();
+
   const categories = await mount("CatalogCategories");
   assertCategoryCards(categories);
   compliantCatalogAnchors(categories);
   categories.app.unmount();
 
-  const summary = await mount("StatusBoard", { summary: true });
+  const summary = await mount("StatusBoard");
   assertSummaryCards(summary);
+  assert.equal(
+    find(summary.root, (n) => ["article", "dl", "h2"].includes(n.type)).length,
+    0,
+  );
   summary.app.unmount();
 
   // Memory-only inputs prove the summary is data-derived, never a shipped audit.
@@ -301,7 +656,7 @@ try {
     assert.equal(archiveStats(records).total, baselineStats.total + 1);
     assert.equal(catalogCategories.length, baselineCategoryCount + 1);
     assert.notEqual(archiveStats(records).lastCheck, baselineStats.lastCheck);
-    fixtureSummary = await mount("StatusBoard", { summary: true });
+    fixtureSummary = await mount("StatusBoard");
     assertSummaryCards(fixtureSummary);
   } finally {
     fixtureSummary?.app.unmount();
@@ -384,8 +739,11 @@ try {
     (n) =>
       n.type === "a" && normalizedText(n).startsWith("Explore source records"),
   );
-  assert.equal(sourceLinks.length, 1);
-  assert.equal(sourceLinks[0].props.href, "/archive");
+  assert.equal(sourceLinks.length, 0);
+  assert.ok(!homeCopy.includes("Explore source records"));
+  const heroLinks = find(heroes[0], (n) => n.type === "a");
+  assert.equal(heroLinks.length, 1);
+  assert.match(normalizedText(heroLinks[0]), /Browse Kakobuy catalog/);
   assert.equal(
     find(home.root, (n) => n.type === "a" && n.props.href === "#accessions")
       .length,
@@ -421,8 +779,14 @@ try {
     ),
   );
   assert.equal(
-    find(scope[0], (n) => n.type === "a" && n.props.href === "/status").length,
+    find(scope[0], (n) => n.type === "a" && n.props.href === "/methodology")
+      .length,
     1,
+  );
+  assert.equal(find(scope[0], (n) => n.type === "a").length, 1);
+  assert.equal(
+    normalizedText(find(scope[0], (n) => n.type === "a")[0]),
+    "See check scope →",
   );
   const community = withClass(home.root, "community-section");
   assert.equal(community.length, 1);
@@ -454,6 +818,7 @@ try {
     );
   }
   compliantCatalogAnchors(home);
+  assertNoRemovedRoutes(home);
   home.app.unmount();
 
   const view = await mount("ArchiveFinder");
@@ -568,6 +933,69 @@ try {
   scoped.app.unmount();
   view.app.unmount();
 
+  for (const type of types) {
+    const typePage = await mount("TypePage", { typeKey: type.key });
+    const expectedRecords = records.filter(
+      (record) => record.type === type.key,
+    );
+    assertBreadcrumbs(typePage, type.label);
+    assertNoRemovedRoutes(typePage);
+    assert.equal(withClass(typePage.root, "archive-finder").length, 1);
+    assert.equal(inputs(typePage).length, 1);
+    assert.equal(selects(typePage).length, 2);
+    assert.deepEqual(
+      selects(typePage)[0].options.map((option) => option.value),
+      ["all", ...types.map((item) => item.key)],
+    );
+    assert.deepEqual(
+      selects(typePage)[1].options.map((option) => option.value),
+      ["all", ...statuses.map((status) => status.key)],
+    );
+    assert.equal(
+      selects(typePage)[0].options[selects(typePage)[0].selectedIndex].value,
+      type.key,
+    );
+    assert.equal(selects(typePage)[1].selectedIndex, 0);
+    assert.equal(rows(typePage).length, expectedRecords.length);
+    if (type.slug === "catalog-viewers") assert.equal(rows(typePage).length, 3);
+    for (const [index, record] of expectedRecords.entries())
+      assert.equal(
+        find(
+          rows(typePage)[index],
+          (n) =>
+            n.type === "a" &&
+            n.props.href === recordPath(record) &&
+            normalizedText(n) === record.id,
+        ).length,
+        1,
+      );
+    setInput(
+      inputs(typePage)[0],
+      expectedRecords[0]?.id || "NO-TYPE-RECORD-FIXTURE",
+    );
+    await nextTick();
+    assert.equal(rows(typePage).length, expectedRecords.length ? 1 : 0);
+    buttons(typePage, (n) =>
+      text(n).includes("Reset filters"),
+    )[0].props.onClick();
+    await nextTick();
+    assert.equal(inputs(typePage)[0].value, "");
+    assert.equal(rows(typePage).length, expectedRecords.length);
+    choose(selects(typePage)[0], "all");
+    await nextTick();
+    assert.equal(rows(typePage).length, records.length);
+    buttons(typePage, (n) =>
+      text(n).includes("Reset filters"),
+    )[0].props.onClick();
+    await nextTick();
+    assert.equal(rows(typePage).length, expectedRecords.length);
+    assert.equal(
+      selects(typePage)[0].options[selects(typePage)[0].selectedIndex].value,
+      type.key,
+    );
+    typePage.app.unmount();
+  }
+
   const revisions = await mount("RevisionLog");
   assert.equal(buttons(revisions).length, revisionTotal);
   assert.equal(
@@ -629,6 +1057,8 @@ try {
   for (const record of records) {
     const dossier = await mount("RecordDossier", { recordId: record.id });
     assert.equal(find(dossier.root, (n) => n.type === "h1").length, 1);
+    assertBreadcrumbs(dossier, record.id);
+    assertNoRemovedRoutes(dossier);
     for (const field of [
       "Provenance",
       "Inclusion Rationale",
@@ -640,26 +1070,61 @@ try {
     compliantCatalogAnchors(dossier);
     dossier.app.unmount();
   }
-  const board = await mount("StatusBoard", { detailed: true });
-  assert.ok(
-    text(board.root).includes(
-      archiveStats(records).sampled + " product links sampled",
-    ),
-  );
-  assert.ok(text(board.root).includes("No automated or continuous monitoring"));
-  assert.equal(withClass(board.root, "summary-card").length, 0);
-  assert.equal(withClass(board.root, "stats-strip").length, 1);
-  assert.equal(
-    find(withClass(board.root, "audit-ledger")[0], (n) => n.type === "article")
-      .length,
-    records.length,
-  );
-  board.app.unmount();
+  const missingDossier = await mount("RecordDossier", {
+    recordId: "UNKNOWN-TEST-ID",
+  });
+  assertNoRemovedRoutes(missingDossier);
+  const recovery = find(missingDossier.root, (n) => n.type === "a");
+  assert.equal(recovery.length, 1);
+  assert.equal(recovery[0].props.href, "/");
+  assert.equal(normalizedText(recovery[0]), "Return to the homepage →");
+  missingDossier.app.unmount();
   const footer = await mount("SiteFooter");
   compliantCatalogAnchors(footer);
+  assertNoRemovedRoutes(footer);
+  assertFooterNavigation(footer);
+  const footerLinks = find(footer.root, (n) => n.type === "a");
+  for (const label of ["Complete archive", "Source status"])
+    assert.equal(
+      footerLinks.filter((anchor) => normalizedText(anchor) === label).length,
+      0,
+    );
+  for (const href of [
+    "/types/master-sheets",
+    "/types/category-indexes",
+    "/types/batch-logs",
+    "/types/community-curations",
+    "/methodology",
+    "/changelog",
+    "/submit-source",
+    "/about",
+    "/privacy-policy",
+  ])
+    assert.equal(
+      footerLinks.filter((anchor) => anchor.props.href === href).length,
+      1,
+      href,
+    );
+  const footerDisclosures = withClass(
+    footer.root,
+    "archive-footer__disclosures",
+  );
+  assert.equal(footerDisclosures.length, 1);
+  assert.equal(find(footerDisclosures[0], (n) => n.type === "p").length, 2);
+  assert.match(
+    normalizedText(footerDisclosures[0]),
+    /Source-level checks are not product guarantees/,
+  );
+  assert.match(
+    normalizedText(footer.root),
+    /Submit a source \/ report a dead link/,
+  );
   footer.app.unmount();
   console.log(
-    `PASS: ${filterCases.length} attributed catalog filters; ${catalogCategories.length} illustrated category cards and exact campaigns; computed three-card summary with restored memory-only inputs; removed homepage modules/copy with no hidden replacement; hero /archive link and retained reading/scope/community/FAQ; search/date/status boundaries; complete standalone Vue finder/combined search/empty/reset/scoped isolation; revision panel existence/expand/collapse/evidence and memory-only diff fixture; ${records.length} dossiers; detailed status board and footer links.`,
+    "PASS header: three exact groups and all ten attributed category filters; shared browse/help/Discord footer links; valid ARIA IDs, initially hidden panels, open/close/exclusive switching, Escape focus return, all-link close/navigate, focusout, mobile/route prop resets and independent Vue instances.",
+  );
+  console.log(
+    `PASS: ${filterCases.length} attributed catalog filters; ${catalogCategories.length} illustrated category cards and exact campaigns; default three-card summary with nonlinked dossier/date cards and restored memory-only inputs; removed detailed status layout/ledger, routes and homepage modules/copy; secondary hero CTA absent and methodology scope CTA retained; reading/community/FAQ; search/date/status boundaries; complete standalone Vue finder/combined search/empty/reset/scoped isolation; ${types.length} real type-page finders retain original state and home/current breadcrumbs; revision panel existence/expand/collapse/evidence and memory-only diff fixture; ${records.length} dossiers with home/current breadcrumbs; unknown dossier returns home; retained footer links/disclosures.`,
   );
 } finally {
   await cleanup();

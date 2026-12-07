@@ -13,8 +13,8 @@ import { catalog, productRel } from "./logic.mjs";
       <p><small>EXTERNAL CATALOG / NOT ARCHIVE FILTERS</small></p>
       <h2 id="category-heading">Browse the Kakobuy catalog by category</h2>
       <p>
-        Choose a category to explore the external catalog. For the context
-        behind shared sources, visit the archive instead.
+        Choose a category to explore the external catalog. Compare the original
+        link and your own order QC before committing.
       </p>
     </header>
 
@@ -48,9 +48,6 @@ import { catalog, productRel } from "./logic.mjs";
       These editorial illustrations represent categories, not photographed
       products, quality-control (QC) photos, or stock. External catalog links
       are separate from the archive's source records.
-    </p>
-    <p>
-      <a href="/archive">Inspect source context in the archive →</a>
     </p>
   </section>
 </template>

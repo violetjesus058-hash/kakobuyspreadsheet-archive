@@ -6,9 +6,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const quote = (value) => JSON.stringify(value);
 const routes = [
   { path: "/", title: "Kakobuy Spreadsheet Archive" },
-  { path: "/archive", title: "Source accessions" },
   { path: "/methodology", title: "Inclusion and audit method" },
-  { path: "/status", title: "Source check status" },
   { path: "/changelog", title: "Accession and revision notes" },
   { path: "/submit-source", title: "Submit a source or report a link" },
   { path: "/about", title: "About the archive" },

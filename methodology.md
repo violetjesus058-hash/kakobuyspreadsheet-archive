@@ -30,7 +30,7 @@ An attractive title, a large displayed item total or a “verified QC” label i
 
 “Source checked” means the cited public source page was read on the recorded date. The first release checked source-page content only: zero individual product links were sampled. This does not establish current prices, availability, authenticity, QC-photo provenance, seller reliability or the condition of a future order.
 
-A later product-link audit would need a defined population or sample, a dated numerator and denominator, and a clear definition of a successful result. A loaded page, a listed variant and an orderable product are different outcomes. Until that work exists, the status board says **not measured** rather than displaying a percentage with no evidence.
+A later product-link audit would need a defined population or sample, a dated numerator and denominator, and a clear definition of a successful result. A loaded page, a listed variant and an orderable product are different outcomes. Until that work exists, item-link availability remains **not measured** rather than a percentage with no evidence.
 
 ## Do not confuse a block with a dead link
 
@@ -44,4 +44,4 @@ The original-source citation documents provenance. The Kakobuy catalog button op
 
 For a purchase, compare the selected variant with the seller page and inspect your own warehouse QC rather than relying on a reference image. Agent purchasing into a domestic warehouse and later international shipping can be separate payment stages; current terms, packaging, shipping restrictions and returns remain with the responsible provider.
 
-[Inspect the current status board](/status) or [suggest a public original source](/submit-source).
+[Suggest a public original source](/submit-source).

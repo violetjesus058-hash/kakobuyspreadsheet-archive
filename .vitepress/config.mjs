@@ -1,5 +1,5 @@
 import { defineConfig } from "vitepress";
-import { siteName, domain, faq, records } from "./theme/site-data.js";
+import { siteName, domain, faq } from "./theme/site-data.js";
 const description =
   "An independent Kakobuy category guide and source archive with original links, practical QC context, dated source checks and editorial resource dossiers.";
 const routePath = (relative) =>
@@ -94,8 +94,6 @@ export default defineConfig({
       };
     else {
       const crumbs = [{ name: siteName, url: domain + "/" }];
-      if (pageData.frontmatter.record)
-        crumbs.push({ name: "Source accessions", url: domain + "/archive" });
       crumbs.push({
         name: pageData.frontmatter.breadcrumb || pageData.title,
         url,
@@ -122,7 +120,7 @@ export default defineConfig({
     if (!id.endsWith("404.html")) return html;
     return html.replace(
       "</body>",
-      '<noscript><main class="shell not-found"><p class="eyebrow">404 / NO ACCESSION AT THIS ADDRESS</p><h1>This shelf is empty.</h1><p>The page does not exist. Find source dossiers and reading guides in the public archive.</p><a href="/archive">Return to the archive →</a></main></noscript></body>',
+      '<noscript><main class="shell not-found"><p class="eyebrow">404 / NO ACCESSION AT THIS ADDRESS</p><h1>This shelf is empty.</h1><p>The page does not exist. Return home to browse categories and reading guidance.</p><a href="/">Return to the homepage →</a></main></noscript></body>',
     );
   },
   sitemap: { hostname: domain },

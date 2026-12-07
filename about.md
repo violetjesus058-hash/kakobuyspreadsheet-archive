@@ -32,4 +32,4 @@ Check the original seller, selected variant and your own order QC through the re
 
 Use [Submit a Source / Report a Link](/submit-source) for public provenance corrections and changed-source observations. The linked Discord is a community discussion route for source suggestions, product-finding and after-sales experiences, not an official case-management system or refund promise.
 
-[Read the inclusion method](/methodology), inspect the [source check status](/status), or review the [actual accession notes](/changelog).
+[Read the inclusion method](/methodology) or review the [actual accession notes](/changelog).

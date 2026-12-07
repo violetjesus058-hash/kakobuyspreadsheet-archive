@@ -85,7 +85,7 @@
     border-color 180ms,
     transform 180ms;
 }
-.summary-card:hover {
+a.summary-card:hover {
   border-color: #d6a0ad;
   transform: translateY(-3px);
   color: var(--ink);

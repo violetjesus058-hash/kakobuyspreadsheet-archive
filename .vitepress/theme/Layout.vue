@@ -4,6 +4,7 @@ import { useData, useRoute, Content } from "vitepress";
 import HomePage from "./HomePage.vue";
 import SiteFooter from "./SiteFooter.vue";
 import CatalogLink from "./CatalogLink.vue";
+import HeaderNavigation from "./HeaderNavigation.vue";
 const { frontmatter, page } = useData();
 const route = useRoute();
 const menuOpen = ref(false);
@@ -13,12 +14,6 @@ watch(
     menuOpen.value = false;
   },
 );
-const nav = [
-  { href: "/#categories", label: "Categories" },
-  { href: "/archive", label: "Source archive" },
-  { href: "/methodology", label: "Reading guide" },
-  { href: "/status", label: "Check scope" },
-];
 </script>
 <template>
   <a href="#main" class="skip-link">Skip to content</a>
@@ -50,14 +45,12 @@ const nav = [
         :class="['primary-navigation', { 'is-open': menuOpen }]"
         aria-label="Primary navigation"
       >
-        <a
-          v-for="item in nav"
-          :key="item.href"
-          :href="item.href"
-          :aria-current="route.path === item.href ? 'page' : undefined"
-          @click="menuOpen = false"
-          >{{ item.label }}</a
-        ><CatalogLink campaign="nav"
+        <HeaderNavigation
+          :mobile-open="menuOpen"
+          :current-path="route.path"
+          @navigate="menuOpen = false"
+        />
+        <CatalogLink campaign="nav"
           >Open catalog <span aria-hidden="true">↗</span></CatalogLink
         >
       </nav>
@@ -68,10 +61,10 @@ const nav = [
       <p class="eyebrow">404 / NO ACCESSION AT THIS ADDRESS</p>
       <h1>This shelf is empty.</h1>
       <p>
-        The page does not exist. The public archive lists every available
-        accession and reading guide.
+        The page does not exist. Return home to browse categories and reading
+        guidance.
       </p>
-      <a href="/archive" class="button button-clay">Return to the archive →</a>
+      <a href="/" class="button button-clay">Return to the homepage →</a>
     </div>
     <HomePage v-else-if="frontmatter.home" />
     <div

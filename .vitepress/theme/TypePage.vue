@@ -11,9 +11,7 @@ const count = computed(
 <template>
   <div v-if="type" class="type-page">
     <nav class="breadcrumbs" aria-label="Breadcrumb">
-      <a href="/">Archive home</a><span>/</span
-      ><a href="/archive">Resource types</a><span>/</span
-      ><span>{{ type.label }}</span>
+      <a href="/">Archive home</a><span>/</span><span>{{ type.label }}</span>
     </nav>
     <header class="page-heading">
       <p class="eyebrow">

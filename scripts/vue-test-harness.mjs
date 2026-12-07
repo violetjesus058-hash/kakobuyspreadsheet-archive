@@ -77,6 +77,8 @@ function find(node, predicate) {
   ].filter(predicate);
 }
 function text(node) {
+  // Vue's structural comments are not part of an element's visible text.
+  if (node.type === "#comment") return "";
   return node.text + node.children.map(text).join(" ");
 }
 const temps = new Set();

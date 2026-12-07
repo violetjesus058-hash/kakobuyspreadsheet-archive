@@ -27,7 +27,6 @@ const narratives = [
   <div v-if="record" class="dossier-page">
     <nav class="breadcrumbs" aria-label="Breadcrumb">
       <a href="/">Archive home</a><span aria-hidden="true">/</span
-      ><a href="/archive">Accessions</a><span aria-hidden="true">/</span
       ><span>{{ record.id }}</span>
     </nav>
     <header class="dossier-header">
@@ -183,6 +182,6 @@ const narratives = [
   <div v-else class="not-found">
     <h1>Accession not found.</h1>
     <p>This ID is not in the public archive.</p>
-    <a href="/archive">Return to the archive →</a>
+    <a href="/">Return to the homepage →</a>
   </div>
 </template>

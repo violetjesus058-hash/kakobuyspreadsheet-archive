@@ -11,6 +11,8 @@ import json
 ROOT = Path(__file__).resolve().parents[1]
 BASE = 'http://127.0.0.1:4173'
 ROUTES = json.loads((ROOT / 'public/manus-routes.json').read_text())['routes']
+assert len(ROUTES) == len({route['path'] for route in ROUTES}) == 16
+assert not {'/archive', '/status'}.intersection(route['path'] for route in ROUTES)
 log = open('/tmp/kakobuy-archive-preview-check.log', 'w')
 process = subprocess.Popen(['pnpm', 'run', 'preview', '--host', '127.0.0.1', '--port', '4173'], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
 
@@ -49,6 +51,12 @@ try:
         assert 'og:url' in body
     status, body = request('/this-accession-does-not-exist')
     assert status == 404, status
+    removed_paths = ['/archive', '/archive/', '/status', '/status/']
+    for path in removed_paths:
+        status, body = request(path)
+        assert status == 404, (path, 'Removed route must return a real HTTP 404', status)
+        for title in ['Kakobuy Spreadsheet Archive — Browse Source Dossiers', 'Source Check Status | Kakobuy Spreadsheet Archive', 'What has actually been checked?']:
+            assert title not in body, (path, 'Removed page content returned', title)
     assets = ['/sitemap.xml', '/robots.txt', '/favicon.png', '/images/archive-mark.png', '/fonts/ibm-plex-sans.ttf', '/fonts/ibm-plex-mono/IBMPlexMono-Regular.ttf']
     assets += ['/images/categories/' + image.name for image in sorted((ROOT / 'public/images/categories').glob('*.webp'))]
     for path in assets:
@@ -58,7 +66,7 @@ try:
                 assert response.headers.get_content_type() == 'image/webp', path
     status, body = request('/manus-routes.json')
     assert status == 200 and json.loads(body)['routes'] == ROUTES
-    print(f'PASS HTTP: {len(checked)} real200 routes with static body and metadata; crawler/social-agent detail; unknown route real404; {len(assets)} sitemap/robots/font/mark/category-image responses; exact JSON manifest.')
+    print(f'PASS HTTP: {len(checked)} real200 routes with static body and metadata; crawler/social-agent detail; unknown route and {len(removed_paths)} removed-route/slash variants real404; {len(assets)} sitemap/robots/font/mark/category-image responses; exact sixteen-route JSON manifest without removed routes.')
 finally:
     os.killpg(process.pid, signal.SIGTERM)
     process.wait(timeout=10)
