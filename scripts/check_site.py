@@ -136,11 +136,77 @@ def check_home_catalog(doc, model):
         assert len(values) == len(labels) == 1
         assert values[0].text() == value and labels[0].text() == label
 
+    removed_ids = {'accessions', 'accessions-title', 'editorial-title', 'recent-title'}
+    assert not [node for node in doc.all() if node.attrs.get('id') in removed_ids]
+    for name in ['accessions-section', 'archive-finder', 'type-index', 'editorial-section',
+                 'editorial-panel', 'recent-section', 'revision-log', 'revision-entry', 'revision-evidence']:
+        assert not by_class(doc, name), ('Removed homepage class', name)
+    removed_copy = [
+        'THE SOURCE LIBRARY',
+        'Less guesswork about the source.',
+        'Search local source records by ID, publisher or keyword. These are resource dossiers—not product search results.',
+        'SEARCH THE ACCESSIONS',
+        'BROWSE SOURCE FORMATS',
+        'WHAT MAKES THIS AN ARCHIVE?',
+        'The notes matter as much as the link.',
+        'A resource may call itself a spreadsheet while actually being a catalog or a page of category links. We record the format we could inspect, the source we read and the questions still open.',
+        f"The current collection contains {len(model['records'])} dossiers. Direct master sheets, batch logs and original community curations remain coverage gaps—not invitations to invent a record.",
+        'Why this index exists',
+        'IN EVERY SOURCE DOSSIER',
+        'Provenance',
+        'Where the resource came from.',
+        'Inclusion Rationale',
+        'Why it belongs in this collection.',
+        'Audit Scope',
+        'What was—and was not—checked.',
+        'Curator Note',
+        'How to read it without overreaching.',
+        'Read a complete source dossier',
+        'ACTUAL ACCESSION NOTES',
+        'What was added, and why.',
+        'All revision notes',
+        'Inspect record evidence',
+        'These are first local accessions. No earlier source versions, product migrations or continuous monitoring are implied.',
+    ]
+    for record in model['records']:
+        removed_copy.extend([record['title'], record['summary']])
+        for revision in record['revisions']:
+            removed_copy.extend([revision['title'], revision['note']])
+    # Inspect all parsed content, including hidden nodes: the modules must be removed, not concealed.
+    for copy in removed_copy:
+        assert copy not in doc.text(), ('Removed homepage copy', copy)
+    assert not by_class(doc, 'record-row') and not doc.all('input') and not doc.all('select')
+
+    heroes = by_class(doc, 'hero')
+    assert len(heroes) == 1
+    source_links = [anchor for anchor in heroes[0].all('a') if anchor.text().startswith('Explore source records')]
+    assert len(source_links) == 1 and source_links[0].attrs.get('href') == '/archive'
+    assert not [anchor for anchor in doc.all('a') if anchor.attrs.get('href') == '#accessions']
+    reading = by_class(doc, 'reading-section')
+    assert len(reading) == 1
+    reading_cards = by_class(reading[0], 'reading-card')
+    assert len(reading_cards) == len(by_class(doc, 'reading-card')) == 3
+    assert [card.all('h3')[0].text() for card in reading_cards] == [
+        'Keep the original product link', 'Read QC in the right context', 'Plan for both payment stages',
+    ]
+    scope = by_class(doc, 'scope-banner')
+    assert len(scope) == 1 and 'A checked source is not a checked inventory.' in scope[0].text()
+    assert model['lastCheckLabel'] in scope[0].text()
+    assert str(model['stats']['sampled']) + ' product links sampled.' in scope[0].text()
+    assert len([anchor for anchor in scope[0].all('a') if anchor.attrs.get('href') == '/status']) == 1
+    community = by_class(doc, 'community-section')
+    assert len(community) == 1 and 'Have a source we should read?' in community[0].text()
+    assert 'Submit a source / report a dead link' in community[0].text()
+    assert len([anchor for anchor in community[0].all('a') if anchor.attrs.get('href') == '/submit-source']) == 1
+    assert len(by_class(doc, 'faq-section')) == 1
+
+
+def check_archive_finder(doc, model):
     finders = by_class(doc, 'archive-finder')
     assert len(finders) == 1
     finder = finders[0]
     rows = by_class(finder, 'record-row')
-    assert len(rows) == len(model['records']), 'Homepage must render the complete archive finder'
+    assert len(rows) == len(model['records']), '/archive must render the complete archive finder'
     assert len(finder.all('input')) == 1 and finder.all('input')[0].attrs.get('type') == 'search'
     selects = finder.all('select')
     assert len(selects) == 2
@@ -265,6 +331,8 @@ def main():
                 assert detail.all('p')[0].text() == faq['answer'] == item['acceptedAnswer']['text']
         else:
             assert schema['@type'] == 'BreadcrumbList' and schema['itemListElement'][-1]['item'] == ORIGIN + route
+        if route == '/archive':
+            check_archive_finder(doc, model)
         if route.startswith('/records/'):
             record = next(r for r in records if route.endswith(r['slug']))
             for heading in ['Provenance', 'Inclusion Rationale', 'Audit Scope', 'Curator Note']:
@@ -290,7 +358,8 @@ def main():
     assert ORIGIN + '/sitemap.xml' in (DIST / 'robots.txt').read_text()
     css = (ROOT / '.vitepress/theme/custom.css').read_text()
     assert 'prefers-reduced-motion' in css and '@media' in css
-    print(f"PASS homepage: {len(model['catalogCategories'])} original illustrated category cards, exact filters/campaigns, disclosures, computed summary and complete finder.")
+    print(f"PASS homepage: removed modules/copy with no hidden replacement; hero /archive link; {len(model['catalogCategories'])} original illustrated category cards, exact filters/campaigns, disclosures, computed three-card summary and retained reading/scope/community/FAQ.")
+    print(f"PASS /archive: complete finder with {len(records)} source dossiers, search, type/status options and reset control.")
     print(f'PASS: {len(routes)} routes; {len(records)} real source records; {product_count} compliant catalog anchors; exact sitemap and self-hosted resources.')
 
 

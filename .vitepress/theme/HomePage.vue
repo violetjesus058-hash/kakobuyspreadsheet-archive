@@ -1,11 +1,9 @@
 <script setup>
-import { records, types, faq, discord } from "./site-data.js";
+import { records, faq, discord } from "./site-data.js";
 import { archiveStats, dateLabel } from "./logic.mjs";
-import ArchiveFinder from "./ArchiveFinder.vue";
 import StatusBoard from "./StatusBoard.vue";
 import CatalogCategories from "./CatalogCategories.vue";
 import CatalogLink from "./CatalogLink.vue";
-import RevisionLog from "./RevisionLog.vue";
 const stats = archiveStats(records);
 const readingSteps = [
   {
@@ -43,8 +41,8 @@ const readingSteps = [
       <CatalogLink campaign="hero"
         >Browse Kakobuy catalog <span aria-hidden="true">↗</span></CatalogLink
       >
-      <a href="#accessions" class="button button-outline"
-        >Explore source records <span aria-hidden="true">↓</span></a
+      <a href="/archive" class="button button-outline"
+        >Explore source records <span aria-hidden="true">→</span></a
       >
     </div>
     <p class="hero-footnote">
@@ -83,77 +81,6 @@ const readingSteps = [
     >
   </section>
 
-  <section
-    id="accessions"
-    class="accessions-section"
-    aria-labelledby="accessions-title"
-  >
-    <div class="section-heading">
-      <div>
-        <p class="eyebrow">THE SOURCE LIBRARY</p>
-        <h2 id="accessions-title">Less guesswork about the source.</h2>
-      </div>
-      <p>
-        Search local source records by ID, publisher or keyword. These are
-        resource dossiers—not product search results.
-      </p>
-    </div>
-    <ArchiveFinder compact />
-    <div class="type-index">
-      <span class="eyebrow">BROWSE SOURCE FORMATS</span>
-      <a v-for="type in types" :key="type.key" :href="'/types/' + type.slug"
-        >{{ type.label
-        }}<span class="mono">{{
-          records.filter((r) => r.type === type.key).length
-        }}</span></a
-      >
-    </div>
-  </section>
-
-  <section class="editorial-section" aria-labelledby="editorial-title">
-    <div class="editorial-copy">
-      <p class="eyebrow">WHAT MAKES THIS AN ARCHIVE?</p>
-      <h2 id="editorial-title">The notes matter<br />as much as the link.</h2>
-      <p>
-        A resource may call itself a spreadsheet while actually being a catalog
-        or a page of category links. We record the format we could inspect, the
-        source we read and the questions still open.
-      </p>
-      <p>
-        The current collection contains {{ stats.total }} dossiers. Direct
-        master sheets, batch logs and original community curations remain
-        coverage gaps—not invitations to invent a record.
-      </p>
-      <a href="/about" class="citation-link"
-        >Why this index exists <span aria-hidden="true">→</span></a
-      >
-    </div>
-    <div class="editorial-panel">
-      <p class="eyebrow">IN EVERY SOURCE DOSSIER</p>
-      <dl class="field-guide">
-        <div>
-          <dt>Provenance</dt>
-          <dd>Where the resource came from.</dd>
-        </div>
-        <div>
-          <dt>Inclusion Rationale</dt>
-          <dd>Why it belongs in this collection.</dd>
-        </div>
-        <div>
-          <dt>Audit Scope</dt>
-          <dd>What was—and was not—checked.</dd>
-        </div>
-        <div>
-          <dt>Curator Note</dt>
-          <dd>How to read it without overreaching.</dd>
-        </div>
-      </dl>
-      <a href="/records/arch-2026-001" class="citation-link"
-        >Read a complete source dossier <span aria-hidden="true">→</span></a
-      >
-    </div>
-  </section>
-
   <section class="scope-banner" aria-labelledby="scope-title">
     <div>
       <p class="eyebrow">DATED NOTES, NOT A QUALITY SEAL</p>
@@ -167,23 +94,6 @@ const readingSteps = [
     <a href="/status" class="button button-outline"
       >See check scope <span aria-hidden="true">→</span></a
     >
-  </section>
-
-  <section class="recent-section" aria-labelledby="recent-title">
-    <div class="section-heading">
-      <div>
-        <p class="eyebrow">ACTUAL ACCESSION NOTES</p>
-        <h2 id="recent-title">What was added, and why.</h2>
-      </div>
-      <a href="/changelog" class="citation-link"
-        >All revision notes <span aria-hidden="true">→</span></a
-      >
-    </div>
-    <RevisionLog :limit="3" />
-    <p class="small-note">
-      These are first local accessions. No earlier source versions, product
-      migrations or continuous monitoring are implied.
-    </p>
   </section>
 
   <section class="community-section" aria-labelledby="community-title">

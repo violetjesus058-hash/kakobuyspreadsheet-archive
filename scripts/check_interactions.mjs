@@ -314,26 +314,165 @@ try {
   const home = await mount("HomePage");
   assertCategoryCards(home);
   assertSummaryCards(home);
-  assert.equal(withClass(home.root, "archive-finder").length, 1);
-  assert.equal(
-    rows(home).length,
-    records.length,
-    "Homepage keeps every dossier, not a featured subset",
+  for (const id of [
+    "accessions",
+    "accessions-title",
+    "editorial-title",
+    "recent-title",
+  ])
+    assert.equal(find(home.root, (n) => n.props.id === id).length, 0, id);
+  for (const name of [
+    "accessions-section",
+    "archive-finder",
+    "type-index",
+    "editorial-section",
+    "editorial-panel",
+    "recent-section",
+    "revision-log",
+    "revision-entry",
+    "revision-evidence",
+  ])
+    assert.equal(withClass(home.root, name).length, 0, name);
+  const homeCopy = normalizedText(home.root);
+  for (const removedCopy of [
+    "THE SOURCE LIBRARY",
+    "Less guesswork about the source.",
+    "Search local source records by ID, publisher or keyword. These are resource dossiers—not product search results.",
+    "SEARCH THE ACCESSIONS",
+    "BROWSE SOURCE FORMATS",
+    "WHAT MAKES THIS AN ARCHIVE?",
+    "The notes matter as much as the link.",
+    "A resource may call itself a spreadsheet while actually being a catalog or a page of category links. We record the format we could inspect, the source we read and the questions still open.",
+    `The current collection contains ${records.length} dossiers. Direct master sheets, batch logs and original community curations remain coverage gaps—not invitations to invent a record.`,
+    "Why this index exists",
+    "IN EVERY SOURCE DOSSIER",
+    "Provenance",
+    "Where the resource came from.",
+    "Inclusion Rationale",
+    "Why it belongs in this collection.",
+    "Audit Scope",
+    "What was—and was not—checked.",
+    "Curator Note",
+    "How to read it without overreaching.",
+    "Read a complete source dossier",
+    "ACTUAL ACCESSION NOTES",
+    "What was added, and why.",
+    "All revision notes",
+    "Inspect record evidence",
+    "These are first local accessions. No earlier source versions, product migrations or continuous monitoring are implied.",
+    ...records.flatMap((record) => [
+      record.title,
+      record.summary,
+      ...record.revisions.flatMap((revision) => [
+        revision.title,
+        revision.note,
+      ]),
+    ]),
+  ])
+    assert.ok(
+      !homeCopy.includes(removedCopy),
+      "Removed homepage copy: " + removedCopy,
+    );
+  assert.equal(rows(home).length, 0);
+  assert.equal(inputs(home).length, 0);
+  assert.equal(selects(home).length, 0);
+  assert.equal(panels(home).length, 0);
+  const heroes = withClass(home.root, "hero");
+  assert.equal(heroes.length, 1);
+  const sourceLinks = find(
+    heroes[0],
+    (n) =>
+      n.type === "a" && normalizedText(n).startsWith("Explore source records"),
   );
-  assert.equal(inputs(home).length, 1);
-  assert.equal(selects(home).length, 2);
+  assert.equal(sourceLinks.length, 1);
+  assert.equal(sourceLinks[0].props.href, "/archive");
+  assert.equal(
+    find(home.root, (n) => n.type === "a" && n.props.href === "#accessions")
+      .length,
+    0,
+  );
+  assert.equal(withClass(home.root, "reading-section").length, 1);
+  const readingCards = withClass(home.root, "reading-card");
+  assert.equal(readingCards.length, 3);
   assert.deepEqual(
-    selects(home)[0].options.map((option) => option.value),
+    readingCards.map((card) =>
+      normalizedText(find(card, (n) => n.type === "h3")[0]),
+    ),
+    [
+      "Keep the original product link",
+      "Read QC in the right context",
+      "Plan for both payment stages",
+    ],
+  );
+  const scope = withClass(home.root, "scope-banner");
+  assert.equal(scope.length, 1);
+  assert.match(
+    normalizedText(scope[0]),
+    /A checked source is not a checked inventory\./,
+  );
+  assert.ok(
+    normalizedText(scope[0]).includes(
+      dateLabel(archiveStats(records).lastCheck),
+    ),
+  );
+  assert.ok(
+    normalizedText(scope[0]).includes(
+      archiveStats(records).sampled + " product links sampled.",
+    ),
+  );
+  assert.equal(
+    find(scope[0], (n) => n.type === "a" && n.props.href === "/status").length,
+    1,
+  );
+  const community = withClass(home.root, "community-section");
+  assert.equal(community.length, 1);
+  assert.match(normalizedText(community[0]), /Have a source we should read\?/);
+  assert.match(
+    normalizedText(community[0]),
+    /Submit a source \/ report a dead link/,
+  );
+  assert.equal(
+    find(
+      community[0],
+      (n) => n.type === "a" && n.props.href === "/submit-source",
+    ).length,
+    1,
+  );
+  assert.equal(withClass(home.root, "faq-section").length, 1);
+  const homeFaq = find(home.root, (n) => n.type === "details");
+  assert.equal(homeFaq.length, faq.length);
+  for (const [index, item] of faq.entries()) {
+    assert.equal(
+      normalizedText(
+        find(homeFaq[index], (n) => n.type === "summary")[0],
+      ).replace(/\s*\+$/, ""),
+      item.question,
+    );
+    assert.equal(
+      normalizedText(find(homeFaq[index], (n) => n.type === "p")[0]),
+      item.answer,
+    );
+  }
+  compliantCatalogAnchors(home);
+  home.app.unmount();
+
+  const view = await mount("ArchiveFinder");
+  assert.equal(withClass(view.root, "archive-finder").length, 1);
+  assert.equal(rows(view).length, records.length);
+  assert.equal(inputs(view).length, 1);
+  assert.equal(selects(view).length, 2);
+  assert.deepEqual(
+    selects(view)[0].options.map((option) => option.value),
     ["all", ...types.map((type) => type.key)],
   );
   assert.deepEqual(
-    selects(home)[1].options.map((option) => option.value),
+    selects(view)[1].options.map((option) => option.value),
     ["all", ...statuses.map((status) => status.key)],
   );
   for (const [index, record] of records.entries()) {
     assert.equal(
       find(
-        rows(home)[index],
+        rows(view)[index],
         (n) =>
           n.type === "a" &&
           n.props.href === recordPath(record) &&
@@ -342,24 +481,17 @@ try {
       1,
     );
   }
-  setInput(inputs(home)[0], records[0].id);
-  choose(selects(home)[0], records[0].type);
-  choose(selects(home)[1], records[0].status);
+  setInput(inputs(view)[0], records[0].id);
+  choose(selects(view)[0], records[0].type);
+  choose(selects(view)[1], records[0].status);
   await nextTick();
-  assert.equal(rows(home).length, 1);
-  buttons(home, (n) => text(n).includes("Reset filters"))[0].props.onClick();
+  assert.equal(rows(view).length, 1);
+  buttons(view, (n) => text(n).includes("Reset filters"))[0].props.onClick();
   await nextTick();
-  assert.equal(rows(home).length, records.length);
-  assert.equal(inputs(home)[0].value, "");
-  assert.equal(selects(home)[0].selectedIndex, 0);
-  assert.equal(selects(home)[1].selectedIndex, 0);
-  assert.equal(panels(home).length, Math.min(3, revisionTotal));
-  assert.equal(find(home.root, (n) => n.type === "details").length, faq.length);
-  compliantCatalogAnchors(home);
-  home.app.unmount();
-
-  const view = await mount("ArchiveFinder");
   assert.equal(rows(view).length, records.length);
+  assert.equal(inputs(view)[0].value, "");
+  assert.equal(selects(view)[0].selectedIndex, 0);
+  assert.equal(selects(view)[1].selectedIndex, 0);
   setInput(
     inputs(view)[0],
     "  " + publisherQuery.split(" ").join("   ") + "  ",
@@ -527,7 +659,7 @@ try {
   compliantCatalogAnchors(footer);
   footer.app.unmount();
   console.log(
-    `PASS: ${filterCases.length} attributed catalog filters; ${catalogCategories.length} illustrated category cards and exact campaigns; computed three-card summary with restored memory-only inputs; complete homepage finder; search/date/status boundaries; real Vue combined finder/empty/reset/scoped isolation; revision panel existence/expand/collapse/evidence and memory-only diff fixture; ${records.length} dossiers; detailed status board and footer links.`,
+    `PASS: ${filterCases.length} attributed catalog filters; ${catalogCategories.length} illustrated category cards and exact campaigns; computed three-card summary with restored memory-only inputs; removed homepage modules/copy with no hidden replacement; hero /archive link and retained reading/scope/community/FAQ; search/date/status boundaries; complete standalone Vue finder/combined search/empty/reset/scoped isolation; revision panel existence/expand/collapse/evidence and memory-only diff fixture; ${records.length} dossiers; detailed status board and footer links.`,
   );
 } finally {
   await cleanup();
