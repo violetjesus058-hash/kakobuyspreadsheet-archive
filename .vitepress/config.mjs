@@ -1,7 +1,7 @@
 import { defineConfig } from "vitepress";
 import { siteName, domain, faq, records } from "./theme/site-data.js";
 const description =
-  "An independent Kakobuy spreadsheet source archive with accession IDs, cited provenance, transparent source checks and real local revision notes.";
+  "An independent Kakobuy category guide and source archive with original links, practical QC context, dated source checks and editorial resource dossiers.";
 const routePath = (relative) =>
   relative === "index.md"
     ? "/"
@@ -28,13 +28,13 @@ export default defineConfig({
       "link",
       {
         rel: "preload",
-        href: "/fonts/newsreader/Newsreader.ttf",
+        href: "/fonts/ibm-plex-sans.ttf",
         as: "font",
         type: "font/ttf",
         crossorigin: "",
       },
     ],
-    ["meta", { name: "theme-color", content: "#F9F7F2" }],
+    ["meta", { name: "theme-color", content: "#FFF7F8" }],
     [
       "meta",
       {

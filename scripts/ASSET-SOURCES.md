@@ -1,3 +1,7 @@
 # Asset sources
 
 The archive index-card symbol is an original AI-generated brand asset created for this site on 2026-12-07, not an official agent mark, source screenshot, audit badge or historic document. Original: archive-mark.png, generated 1920×1920; local 512px mark and 192px favicon are proportional downscales. Fonts and their licenses are recorded under public/fonts. No product photographs are reproduced.
+
+Eight category illustrations were originally AI-generated for this site's category-first redesign on 2026-12-07: shoes, layers, jackets, tees, shirts, pants, bags and accessories. They depict generic unbranded apparel and carry no inventory, affiliation, price, authenticity or QC claim. Originals were generated at 1920×1920; public/images/categories/\*.webp are proportional 512×512 re-encodings (quality 87), not crops. These images are editorial category navigation, not actual product listings or warehouse photographs. No reference-site images or copy were reused.
+
+The user supplied https://kkspread.com/ as a design/framework reference. Its centered blush landing, white rounded summary cards and image-grid rhythm informed the redesign, but its HTML/CSS, wording, branding, registration destination, illustrations, item totals and verification/update claims were not copied. Existing five source records and source-check dates remain unchanged by the visual redesign. Share artwork remains deferred.

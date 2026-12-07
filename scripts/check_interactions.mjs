@@ -6,7 +6,9 @@ import {
   statuses,
   footerCategories,
   footerBrands,
+  faq,
 } from "../.vitepress/theme/site-data.js";
+import { catalogCategories } from "../.vitepress/theme/catalog-data.js";
 import {
   catalog,
   filterRecords,
@@ -14,6 +16,8 @@ import {
   dateLabel,
   allRevisions,
   validChanges,
+  productRel,
+  recordPath,
 } from "../.vitepress/theme/logic.mjs";
 import {
   find,
@@ -133,6 +137,115 @@ assert.equal(
   records.reduce((total, record) => total + record.productLinksTested, 0),
 );
 
+const hasClass = (node, name) =>
+  String(node.props.class || "")
+    .split(/\s+/)
+    .includes(name);
+const normalizedText = (node) => text(node).replace(/\s+/g, " ").trim();
+const withClass = (node, name) => find(node, (n) => hasClass(n, name));
+assert.equal(catalogCategories.length, 8, "Eight original category shortcuts");
+assert.equal(new Set(catalogCategories.map((item) => item.key)).size, 8);
+for (const item of catalogCategories) {
+  for (const field of ["key", "label", "category", "image", "alt", "note"])
+    assert.ok(typeof item[field] === "string" && item[field].trim(), field);
+  assert.match(item.key, /^[a-z][a-z0-9-]*$/);
+  assert.equal(item.image, "/images/categories/" + item.key + ".webp");
+  assert.match(item.alt, /original unbranded editorial illustration/i);
+  assert.match(item.alt, /not an actual product or QC photo/i);
+}
+function assertCategoryCards(view) {
+  const cards = withClass(view.root, "category-card");
+  assert.equal(cards.length, catalogCategories.length);
+  assert.equal(
+    withClass(view.root, "category-section").length,
+    1,
+    "One category section, distinct from the archive finder",
+  );
+  assert.equal(
+    cards.flatMap((card) => find(card, (n) => n.type === "img")).length,
+    catalogCategories.length,
+  );
+  for (const [index, item] of catalogCategories.entries()) {
+    const card = cards[index];
+    assert.equal(card.type, "a");
+    assert.equal(
+      card.props.href,
+      catalog({ category: item.category }, "category_" + item.key),
+    );
+    const url = new URL(card.props.href);
+    assert.equal(
+      url.origin + url.pathname,
+      "https://productsite-8wf.pages.dev/",
+    );
+    assert.deepEqual(
+      [...url.searchParams],
+      [
+        ["view", "styles"],
+        ["platform", "kakobuy"],
+        ["category", item.category],
+        ["utm_source", "kakobuy_archive"],
+        ["utm_medium", "referral"],
+        ["utm_campaign", "category_" + item.key],
+      ],
+    );
+    assert.equal(card.props.target, "_blank");
+    assert.equal(card.props.rel, productRel);
+    assert.equal(card.props.rel, "nofollow sponsored noopener noreferrer");
+    assert.equal(
+      normalizedText(withClass(card, "category-title")[0]),
+      item.label,
+    );
+    assert.equal(
+      normalizedText(withClass(card, "category-note")[0]),
+      item.note,
+    );
+    assert.match(normalizedText(card), /Open catalog.*\(new tab\)/);
+    const images = find(card, (n) => n.type === "img");
+    assert.equal(images.length, 1);
+    assert.equal(images[0].props.src, item.image);
+    assert.equal(images[0].props.alt, item.alt);
+    assert.equal(String(images[0].props.width), "512");
+    assert.equal(String(images[0].props.height), "512");
+    assert.equal(images[0].props.loading, "lazy");
+    assert.equal(images[0].props.decoding, "async");
+  }
+  const copy = normalizedText(withClass(view.root, "category-section")[0]);
+  assert.match(copy, /EXTERNAL CATALOG \/ NOT ARCHIVE FILTERS/);
+  assert.match(
+    copy,
+    /editorial illustrations represent categories, not photographed products/i,
+  );
+  assert.match(copy, /quality-control \(QC\) photos, or stock/i);
+  assert.match(
+    copy,
+    /External catalog links are separate from the archive's source records/,
+  );
+}
+function assertSummaryCards(view) {
+  const stats = archiveStats(records);
+  const expected = [
+    ["/archive", String(stats.total), "Source dossiers"],
+    ["#categories", String(catalogCategories.length), "Category shortcuts"],
+    ["/status", dateLabel(stats.lastCheck), "Last source check"],
+  ];
+  const cards = withClass(view.root, "summary-card");
+  assert.equal(cards.length, 3);
+  assert.equal(withClass(view.root, "summary-board").length, 1);
+  for (const [index, [href, value, label]] of expected.entries()) {
+    const card = cards[index];
+    assert.equal(card.type, "a");
+    assert.equal(card.props.href, href);
+    const values = withClass(card, "summary-value");
+    const labels = withClass(card, "summary-label");
+    assert.equal(values.length, 1);
+    assert.equal(labels.length, 1);
+    assert.equal(normalizedText(values[0]), value);
+    assert.equal(normalizedText(labels[0]), label);
+  }
+  assert.equal(withClass(view.root, "stats-strip").length, 0);
+  assert.equal(withClass(view.root, "audit-ledger").length, 0);
+}
+
 const rows = (view) =>
   find(
     view.root,
@@ -159,6 +272,92 @@ function compliantCatalogAnchors(view) {
   }
 }
 try {
+  const categories = await mount("CatalogCategories");
+  assertCategoryCards(categories);
+  compliantCatalogAnchors(categories);
+  categories.app.unmount();
+
+  const summary = await mount("StatusBoard", { summary: true });
+  assertSummaryCards(summary);
+  summary.app.unmount();
+
+  // Memory-only inputs prove the summary is data-derived, never a shipped audit.
+  const baselineStats = archiveStats(records);
+  const baselineCategoryCount = catalogCategories.length;
+  const fixtureYear =
+    Number((baselineStats.lastCheck || "2026").slice(0, 4)) + 1;
+  records.push({
+    ...records[0],
+    id: "SUMMARY-MEMORY-FIXTURE",
+    checkedAt: fixtureYear + "-12-31",
+    productLinksTested: 7,
+  });
+  catalogCategories.push({
+    ...catalogCategories[0],
+    key: "summary-memory-fixture",
+  });
+  let fixtureSummary;
+  try {
+    assert.equal(archiveStats(records).total, baselineStats.total + 1);
+    assert.equal(catalogCategories.length, baselineCategoryCount + 1);
+    assert.notEqual(archiveStats(records).lastCheck, baselineStats.lastCheck);
+    fixtureSummary = await mount("StatusBoard", { summary: true });
+    assertSummaryCards(fixtureSummary);
+  } finally {
+    fixtureSummary?.app.unmount();
+    catalogCategories.pop();
+    records.pop();
+  }
+  assert.deepEqual(archiveStats(records), baselineStats);
+  assert.equal(catalogCategories.length, baselineCategoryCount);
+
+  const home = await mount("HomePage");
+  assertCategoryCards(home);
+  assertSummaryCards(home);
+  assert.equal(withClass(home.root, "archive-finder").length, 1);
+  assert.equal(
+    rows(home).length,
+    records.length,
+    "Homepage keeps every dossier, not a featured subset",
+  );
+  assert.equal(inputs(home).length, 1);
+  assert.equal(selects(home).length, 2);
+  assert.deepEqual(
+    selects(home)[0].options.map((option) => option.value),
+    ["all", ...types.map((type) => type.key)],
+  );
+  assert.deepEqual(
+    selects(home)[1].options.map((option) => option.value),
+    ["all", ...statuses.map((status) => status.key)],
+  );
+  for (const [index, record] of records.entries()) {
+    assert.equal(
+      find(
+        rows(home)[index],
+        (n) =>
+          n.type === "a" &&
+          n.props.href === recordPath(record) &&
+          normalizedText(n) === record.id,
+      ).length,
+      1,
+    );
+  }
+  setInput(inputs(home)[0], records[0].id);
+  choose(selects(home)[0], records[0].type);
+  choose(selects(home)[1], records[0].status);
+  await nextTick();
+  assert.equal(rows(home).length, 1);
+  buttons(home, (n) => text(n).includes("Reset filters"))[0].props.onClick();
+  await nextTick();
+  assert.equal(rows(home).length, records.length);
+  assert.equal(inputs(home)[0].value, "");
+  assert.equal(selects(home)[0].selectedIndex, 0);
+  assert.equal(selects(home)[1].selectedIndex, 0);
+  assert.equal(panels(home).length, Math.min(3, revisionTotal));
+  assert.equal(find(home.root, (n) => n.type === "details").length, faq.length);
+  compliantCatalogAnchors(home);
+  home.app.unmount();
+
   const view = await mount("ArchiveFinder");
   assert.equal(rows(view).length, records.length);
   setInput(
@@ -316,12 +515,19 @@ try {
     ),
   );
   assert.ok(text(board.root).includes("No automated or continuous monitoring"));
+  assert.equal(withClass(board.root, "summary-card").length, 0);
+  assert.equal(withClass(board.root, "stats-strip").length, 1);
+  assert.equal(
+    find(withClass(board.root, "audit-ledger")[0], (n) => n.type === "article")
+      .length,
+    records.length,
+  );
   board.app.unmount();
   const footer = await mount("SiteFooter");
   compliantCatalogAnchors(footer);
   footer.app.unmount();
   console.log(
-    `PASS: ${filterCases.length} attributed catalog filters; search/date/status boundaries; real Vue combined finder/empty/reset/scoped isolation; revision panel existence/expand/collapse/evidence and memory-only diff fixture; ${records.length} dossiers; status board and footer links.`,
+    `PASS: ${filterCases.length} attributed catalog filters; ${catalogCategories.length} illustrated category cards and exact campaigns; computed three-card summary with restored memory-only inputs; complete homepage finder; search/date/status boundaries; real Vue combined finder/empty/reset/scoped isolation; revision panel existence/expand/collapse/evidence and memory-only diff fixture; ${records.length} dossiers; detailed status board and footer links.`,
   );
 } finally {
   await cleanup();

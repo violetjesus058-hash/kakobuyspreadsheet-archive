@@ -49,12 +49,16 @@ try:
         assert 'og:url' in body
     status, body = request('/this-accession-does-not-exist')
     assert status == 404, status
-    for path in ['/sitemap.xml', '/robots.txt', '/favicon.png', '/images/archive-mark.png', '/fonts/newsreader/Newsreader.ttf', '/fonts/ibm-plex-mono/IBMPlexMono-Regular.ttf']:
+    assets = ['/sitemap.xml', '/robots.txt', '/favicon.png', '/images/archive-mark.png', '/fonts/ibm-plex-sans.ttf', '/fonts/ibm-plex-mono/IBMPlexMono-Regular.ttf']
+    assets += ['/images/categories/' + image.name for image in sorted((ROOT / 'public/images/categories').glob('*.webp'))]
+    for path in assets:
         with urlopen(BASE + path, timeout=15) as response:
             assert response.status == 200 and response.read(), path
+            if path.endswith('.webp'):
+                assert response.headers.get_content_type() == 'image/webp', path
     status, body = request('/manus-routes.json')
     assert status == 200 and json.loads(body)['routes'] == ROUTES
-    print(f'PASS HTTP: {len(checked)} real200 routes with static body and metadata; crawler/social-agent detail; unknown route real404; sitemap/robots/font/mark responses; exact JSON manifest.')
+    print(f'PASS HTTP: {len(checked)} real200 routes with static body and metadata; crawler/social-agent detail; unknown route real404; {len(assets)} sitemap/robots/font/mark/category-image responses; exact JSON manifest.')
 finally:
     os.killpg(process.pid, signal.SIGTERM)
     process.wait(timeout=10)

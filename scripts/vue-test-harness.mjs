@@ -95,6 +95,9 @@ async function compile(name) {
   let content = compileScript(descriptor, {
     id: "check-" + name,
     inlineTemplate: true,
+    // Keep an inspectable node tree in this non-DOM renderer, including large
+    // static homepage sections. Production compilation retains its optimizations.
+    templateOptions: { compilerOptions: { hoistStatic: false } },
   }).content;
   const imports = [...content.matchAll(/from ["']\.\/([^"']+)\.vue["']/g)];
   for (const entry of imports) {

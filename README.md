@@ -1,6 +1,6 @@
 # Kakobuy Spreadsheet Archive
 
-An independent English-language archival source index. The site is a navigation/editorial resource, not a shop or official agent service. Five real source accessions were created on 2026-12-07; checks concern source pages, with zero product links sampled. No live-mirror, migration or product-authenticity claim is made.
+An independent English-language category guide and archival source index. The site is a navigation/editorial resource, not a shop or official agent service. Five real source accessions were created on 2026-12-07; checks concern source pages, with zero product links sampled. No live-mirror, migration or product-authenticity claim is made.
 
 ## Local development
 
@@ -29,7 +29,9 @@ Cloudflare Pages project root: repository root. Build command: `corepack enable 
 
 The source model is `.vitepress/theme/records.json`. Each accession stores original URLs, attribution limits, four editorial narrative fields, check scope, product-link sample count, unresolved claims and initial revisions. Research evidence is retained in `scripts/source-evidence/` and excluded from page generation. These notes are not copies of the publishers’ inventories.
 
-Main theme responsibilities: `ArchiveFinder.vue` for local combined search/filter/reset, `RecordDossier.vue` for provenance-led detail, `StatusBoard.vue` for computed status totals, `RevisionLog.vue` for evidence expansion, `TypePage.vue` for format finding aids, and `logic.mjs` for pure filtering/attribution/date logic. Native FAQ disclosure panels are rendered in `HomePage.vue`. The directory footer is archive-adapted and has two short disclosures.
+The 2026-12-07 redesign uses a centered sans-serif landing, pale blush surfaces, coral accents and rounded white cards, informed by the user's KKSpread visual reference without copying its wording, images, registration URL, inventory totals or verification claims. Eight illustrated category cards lead to supported external catalog filters; the complete searchable source archive follows original link/QC/payment-stage guidance. Category illustrations are original editorial assets, not real listings or QC photographs. No new source audit is implied by the visual redesign.
+
+Main theme responsibilities: `CatalogCategories.vue` and `catalog-data.js` for illustrated category referrals, `ArchiveFinder.vue` for local combined search/filter/reset, `RecordDossier.vue` for provenance-led detail, `StatusBoard.vue` for actual-data homepage summaries and detailed status totals, `RevisionLog.vue` for evidence expansion, `TypePage.vue` for format finding aids, and `logic.mjs` for pure filtering/attribution/date logic. `custom.css` owns shared/inner-page styling and imports the homepage-specific `home.css`. Native FAQ disclosure panels are rendered in `HomePage.vue`. The directory footer retains its established layout and two short disclosures in a coordinated slate/coral palette.
 
 All ProductSite anchors use the Kakobuy view and section attribution (`kakobuy_archive` / `referral`), open a new tab and carry `nofollow sponsored noopener noreferrer`. The supplied catalog is a separate destination, not a proven mirror of other records. Third-party original-source citations are distinct. Discord is community discussion, not official support or a ticket submission.
 

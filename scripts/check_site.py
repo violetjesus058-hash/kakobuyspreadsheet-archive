@@ -76,10 +76,97 @@ def by_class(doc, cls):
     return [node for node in doc.all() if node.has_class(cls)]
 
 
+def check_home_catalog(doc, model):
+    categories = model['catalogCategories']
+    assert len(categories) == len({item['key'] for item in categories}) == 8
+    sections = by_class(doc, 'category-section')
+    assert len(sections) == 1 and sections[0].attrs.get('id') == 'categories'
+    cards = by_class(sections[0], 'category-card')
+    assert len(cards) == len(by_class(doc, 'category-card')) == len(categories)
+    assert len(sections[0].all('img')) == len(categories)
+    for card, item in zip(cards, categories):
+        for field in ['key', 'label', 'category', 'image', 'alt', 'note']:
+            assert isinstance(item[field], str) and item[field].strip(), (item['key'], field)
+        assert card.tag == 'a'
+        assert card.attrs.get('href') == model['categoryLinks'][item['key']]
+        parsed = urlsplit(card.attrs['href'])
+        assert parsed.scheme == 'https' and parsed.netloc == 'productsite-8wf.pages.dev' and parsed.path == '/'
+        assert not parsed.fragment
+        assert parse_qs(parsed.query, keep_blank_values=True) == {
+            'view': ['styles'], 'platform': ['kakobuy'], 'category': [item['category']],
+            'utm_source': ['kakobuy_archive'], 'utm_medium': ['referral'],
+            'utm_campaign': ['category_' + item['key']],
+        }
+        assert card.attrs.get('target') == '_blank'
+        assert set(card.attrs.get('rel', '').split()) == {'nofollow', 'sponsored', 'noopener', 'noreferrer'}
+        titles = by_class(card, 'category-title')
+        notes = by_class(card, 'category-note')
+        assert len(titles) == len(notes) == 1
+        assert titles[0].text() == item['label'] and notes[0].text() == item['note']
+        assert 'Open catalog' in card.text() and '(new tab)' in card.text()
+        images = card.all('img')
+        assert len(images) == 1
+        image = images[0]
+        assert image.attrs.get('src') == item['image'] == '/images/categories/' + item['key'] + '.webp'
+        assert image.attrs.get('alt') == item['alt'] and item['alt'].strip()
+        assert 'original unbranded editorial illustration' in item['alt'].lower()
+        assert 'not an actual product or qc photo' in item['alt'].lower()
+        assert image.attrs.get('width') == image.attrs.get('height') == '512'
+        assert image.attrs.get('loading') == 'lazy' and image.attrs.get('decoding') == 'async'
+        image_file = DIST / item['image'].lstrip('/')
+        assert image_file.is_file() and image_file.stat().st_size > 0, item['image']
+    disclosure = sections[0].text()
+    assert 'EXTERNAL CATALOG / NOT ARCHIVE FILTERS' in disclosure
+    assert 'editorial illustrations represent categories, not photographed products' in disclosure
+    assert 'quality-control (QC) photos, or stock' in disclosure
+    assert "External catalog links are separate from the archive's source records" in disclosure
+
+    summaries = by_class(doc, 'summary-board')
+    assert len(summaries) == 1
+    summary_cards = by_class(summaries[0], 'summary-card')
+    assert len(summary_cards) == len(by_class(doc, 'summary-card')) == 3
+    expected = [
+        ('/archive', str(model['stats']['total']), 'Source dossiers'),
+        ('#categories', str(len(categories)), 'Category shortcuts'),
+        ('/status', model['lastCheckLabel'], 'Last source check'),
+    ]
+    for card, (href, value, label) in zip(summary_cards, expected):
+        assert card.tag == 'a' and card.attrs.get('href') == href
+        values, labels = by_class(card, 'summary-value'), by_class(card, 'summary-label')
+        assert len(values) == len(labels) == 1
+        assert values[0].text() == value and labels[0].text() == label
+
+    finders = by_class(doc, 'archive-finder')
+    assert len(finders) == 1
+    finder = finders[0]
+    rows = by_class(finder, 'record-row')
+    assert len(rows) == len(model['records']), 'Homepage must render the complete archive finder'
+    assert len(finder.all('input')) == 1 and finder.all('input')[0].attrs.get('type') == 'search'
+    selects = finder.all('select')
+    assert len(selects) == 2
+    assert [option.attrs.get('value') for option in selects[0].all('option')] == ['all'] + [kind['key'] for kind in model['types']]
+    assert [option.attrs.get('value') for option in selects[1].all('option')] == ['all'] + [status['key'] for status in model['statuses']]
+    assert any('Reset filters' in button.text() for button in finder.all('button'))
+    for row, record in zip(rows, model['records']):
+        assert len([anchor for anchor in row.all('a') if anchor.attrs.get('href') == '/records/' + record['slug'] and anchor.text() == record['id']]) == 1
+        assert record['title'] in row.text() and record['summary'] in row.text()
+        assert record['publisher'] in row.text()
+        assert str(record['productLinksTested']) + ' product links sampled' in row.text()
+
+
 def main():
     assert DIST.is_dir(), 'Run pnpm run build first'
     routes = [entry['path'] for entry in json.loads((DIST / 'manus-routes.json').read_text())['routes']]
-    model = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', "import {records,types,statuses,faq} from './.vitepress/theme/site-data.js'; console.log(JSON.stringify({records,types,statuses,faq}))"], cwd=ROOT))
+    model = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', """
+        import {records,types,statuses,faq} from './.vitepress/theme/site-data.js';
+        import {catalogCategories} from './.vitepress/theme/catalog-data.js';
+        import {catalog,archiveStats,dateLabel} from './.vitepress/theme/logic.mjs';
+        const stats = archiveStats(records);
+        const categoryLinks = Object.fromEntries(catalogCategories.map(item =>
+            [item.key, catalog({category: item.category}, 'category_' + item.key)]));
+        console.log(JSON.stringify({records,types,statuses,faq,catalogCategories,categoryLinks,
+            stats,lastCheckLabel: dateLabel(stats.lastCheck)}));
+    """], cwd=ROOT))
     records = model['records']
     expected_routes = {'/', '/archive', '/methodology', '/status', '/changelog', '/submit-source', '/about', '/privacy-policy'} | {'/records/' + r['slug'] for r in records} | {'/types/' + t['slug'] for t in model['types']}
     assert len(routes) == len(set(routes)) and set(routes) == expected_routes
@@ -169,6 +256,7 @@ def main():
         schema = json.loads(''.join(c for c in scripts[0].children if isinstance(c, str)))
         if route == '/':
             assert 'Kakobuy Spreadsheet Archive' in doc.all('h1')[0].text().replace('.', '')
+            check_home_catalog(doc, model)
             assert schema['@type'] == 'FAQPage'
             details = doc.all('details')
             assert len(details) == len(model['faq']) == len(schema['mainEntity'])
@@ -202,6 +290,7 @@ def main():
     assert ORIGIN + '/sitemap.xml' in (DIST / 'robots.txt').read_text()
     css = (ROOT / '.vitepress/theme/custom.css').read_text()
     assert 'prefers-reduced-motion' in css and '@media' in css
+    print(f"PASS homepage: {len(model['catalogCategories'])} original illustrated category cards, exact filters/campaigns, disclosures, computed summary and complete finder.")
     print(f'PASS: {len(routes)} routes; {len(records)} real source records; {product_count} compliant catalog anchors; exact sitemap and self-hosted resources.')
 
 

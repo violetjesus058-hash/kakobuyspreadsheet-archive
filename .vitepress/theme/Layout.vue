@@ -14,10 +14,10 @@ watch(
   },
 );
 const nav = [
-  { href: "/archive", label: "The archive" },
-  { href: "/methodology", label: "Our method" },
-  { href: "/status", label: "Check status" },
-  { href: "/changelog", label: "Changelog" },
+  { href: "/#categories", label: "Categories" },
+  { href: "/archive", label: "Source archive" },
+  { href: "/methodology", label: "Reading guide" },
+  { href: "/status", label: "Check scope" },
 ];
 </script>
 <template>
@@ -57,7 +57,9 @@ const nav = [
           :aria-current="route.path === item.href ? 'page' : undefined"
           @click="menuOpen = false"
           >{{ item.label }}</a
-        ><CatalogLink campaign="nav" inline>Catalog viewer</CatalogLink>
+        ><CatalogLink campaign="nav"
+          >Open catalog <span aria-hidden="true">↗</span></CatalogLink
+        >
       </nav>
     </div>
   </header>
