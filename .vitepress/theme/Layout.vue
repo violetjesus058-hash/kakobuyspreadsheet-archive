@@ -1,5 +1,4 @@
 <script setup>
-import { ref, watch } from "vue";
 import { useData, useRoute, Content } from "vitepress";
 import HomePage from "./HomePage.vue";
 import SiteFooter from "./SiteFooter.vue";
@@ -7,13 +6,6 @@ import CatalogLink from "./CatalogLink.vue";
 import HeaderNavigation from "./HeaderNavigation.vue";
 const { frontmatter, page } = useData();
 const route = useRoute();
-const menuOpen = ref(false);
-watch(
-  () => route.path,
-  () => {
-    menuOpen.value = false;
-  },
-);
 </script>
 <template>
   <a href="#main" class="skip-link">Skip to content</a>
@@ -31,29 +23,17 @@ watch(
         /><span
           >Kakobuy<span class="wordmark-second">Spreadsheet Archive</span></span
         ></a
-      ><button
-        class="menu-toggle"
-        type="button"
-        :aria-expanded="menuOpen"
-        aria-controls="primary-navigation"
-        @click="menuOpen = !menuOpen"
       >
-        {{ menuOpen ? "Close −" : "Menu +" }}
-      </button>
       <nav
         id="primary-navigation"
-        :class="['primary-navigation', { 'is-open': menuOpen }]"
+        class="primary-navigation"
         aria-label="Primary navigation"
       >
-        <HeaderNavigation
-          :mobile-open="menuOpen"
-          :current-path="route.path"
-          @navigate="menuOpen = false"
-        />
-        <CatalogLink campaign="nav"
-          >Open catalog <span aria-hidden="true">↗</span></CatalogLink
-        >
+        <HeaderNavigation :current-path="route.path" />
       </nav>
+      <CatalogLink class="header-catalog" campaign="nav"
+        >Open catalog <span aria-hidden="true">↗</span></CatalogLink
+      >
     </div>
   </header>
   <main id="main" class="shell" tabindex="-1">

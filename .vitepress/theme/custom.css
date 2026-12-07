@@ -180,8 +180,8 @@ main:focus {
 }
 .header-inner {
   min-height: 82px;
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 25px;
 }
@@ -213,30 +213,16 @@ main:focus {
 .primary-navigation {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
   gap: 23px;
   font-size: 0.83rem;
   font-weight: 500;
-}
-.primary-navigation > a {
-  padding: 12px 0;
 }
 .primary-navigation [aria-current="page"] {
   color: var(--clay-dark);
   text-decoration: underline;
   text-underline-offset: 7px;
-}
-.primary-navigation > .button {
-  padding: 11px 17px;
-  min-height: 44px;
-  font-size: 0.8rem;
-}
-.menu-toggle {
-  display: none;
-  border: 1px solid var(--rule);
-  border-radius: 10px;
-  padding: 10px 13px;
-  min-height: 44px;
-  font-size: 0.79rem;
 }
 .button {
   display: inline-flex;
@@ -1097,39 +1083,6 @@ main:focus {
   }
 }
 @media (max-width: 900px) {
-  .header-inner {
-    min-height: 76px;
-    position: relative;
-  }
-  .menu-toggle {
-    display: block;
-  }
-  .primary-navigation {
-    display: none;
-    position: absolute;
-    left: -32px;
-    right: -32px;
-    top: 76px;
-    background: var(--white);
-    z-index: 20;
-    box-shadow: 0 12px 20px #762d4410;
-    border-bottom: 1px solid var(--rule);
-    padding: 18px 32px 25px;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 4px;
-  }
-  .primary-navigation.is-open {
-    display: flex;
-  }
-  .primary-navigation a {
-    width: 100%;
-    font-size: 0.9rem;
-    min-height: 44px;
-  }
-  .primary-navigation > .button {
-    margin-top: 7px;
-  }
   .finder-controls {
     grid-template-columns: 1fr 1fr;
   }
@@ -1199,14 +1152,6 @@ main:focus {
   }
   .wordmark-second {
     font-size: 0.67rem;
-  }
-  .menu-toggle {
-    padding-inline: 11px;
-  }
-  .primary-navigation {
-    left: -20px;
-    right: -20px;
-    padding-inline: 20px;
   }
   .section-heading {
     align-items: flex-start;

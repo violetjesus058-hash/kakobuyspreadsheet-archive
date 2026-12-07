@@ -18,6 +18,7 @@ export const headerMenuGroups = [
   {
     key: "categories",
     label: "Explore categories",
+    shortLabel: "Categories",
     links: footerCategories.map((category) => ({
       label: category.label,
       href: catalog({ category: category.value }, "nav_category"),
@@ -25,10 +26,16 @@ export const headerMenuGroups = [
       rel: productRel,
     })),
   },
-  { key: "archive", label: "Browse the archive", links: browseLinks },
+  {
+    key: "archive",
+    label: "Browse the archive",
+    shortLabel: "Archive",
+    links: browseLinks,
+  },
   {
     key: "help",
     label: "Help & contribute",
+    shortLabel: "Help",
     links: [
       ...helpLinks,
       {

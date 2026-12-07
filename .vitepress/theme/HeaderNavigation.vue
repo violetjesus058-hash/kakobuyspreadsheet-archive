@@ -3,7 +3,6 @@ import { ref, watch, onMounted, onBeforeUnmount } from "vue";
 import { headerMenuGroups } from "./navigation-data.js";
 
 const props = defineProps({
-  mobileOpen: Boolean,
   currentPath: { type: String, default: "/" },
 });
 const emit = defineEmits(["navigate"]);
@@ -29,7 +28,10 @@ function outsidePointer(event) {
 function focusOut(event) {
   if (!menus.value?.contains?.(event.relatedTarget)) closeMenu();
 }
-watch([() => props.mobileOpen, () => props.currentPath], () => closeMenu());
+watch(
+  () => props.currentPath,
+  () => closeMenu(),
+);
 onMounted(() => {
   if (typeof document !== "undefined")
     document.addEventListener("pointerdown", outsidePointer);
@@ -56,11 +58,15 @@ onBeforeUnmount(() => {
         :id="'header-trigger-' + group.key"
         type="button"
         class="header-menu-trigger"
+        :aria-label="group.label"
         :aria-expanded="openGroup === group.key"
         :aria-controls="'header-panel-' + group.key"
         @click="toggle(group.key, $event)"
       >
-        {{ group.label }}
+        <span class="header-menu-label-full">{{ group.label }}</span>
+        <span class="header-menu-label-short" aria-hidden="true">{{
+          group.shortLabel
+        }}</span>
         <span class="header-menu-chevron" aria-hidden="true">⌄</span>
       </button>
       <div

@@ -148,6 +148,8 @@ const hasClass = (node, name) =>
   String(node.props.class || "")
     .split(/\s+/)
     .includes(name);
+// This helper reads parsed text (excluding structural comments), not CSS visibility.
+// Responsive trigger labels must be checked separately, never concatenated.
 const normalizedText = (node) => text(node).replace(/\s+/g, " ").trim();
 const withClass = (node, name) => find(node, (n) => hasClass(n, name));
 const removedStatusClasses = [
@@ -232,6 +234,7 @@ const expectedHeaderGroups = [
   {
     key: "categories",
     label: "Explore categories",
+    shortLabel: "Categories",
     links: footerCategories.map((item) => ({
       label: item.label,
       href: catalog({ category: item.value }, "nav_category"),
@@ -239,10 +242,16 @@ const expectedHeaderGroups = [
       rel: productRel,
     })),
   },
-  { key: "archive", label: "Browse the archive", links: expectedBrowseLinks },
+  {
+    key: "archive",
+    label: "Browse the archive",
+    shortLabel: "Archive",
+    links: expectedBrowseLinks,
+  },
   {
     key: "help",
     label: "Help & contribute",
+    shortLabel: "Help",
     links: [
       ...expectedHelpLinks,
       {
@@ -286,7 +295,20 @@ function assertHeaderState(view, openKey = null) {
     assert.ok(panel, "Controlled panel ID exists: " + group.key);
     assert.equal(trigger.type, "button");
     assert.equal(trigger.props.type, "button");
-    assert.equal(navigationLabel(trigger), group.label);
+    assert.equal(trigger.props["aria-label"], group.label);
+    const fullLabels = withClass(trigger, "header-menu-label-full");
+    const shortLabels = withClass(trigger, "header-menu-label-short");
+    const chevrons = withClass(trigger, "header-menu-chevron");
+    assert.equal(fullLabels.length, 1);
+    assert.equal(shortLabels.length, 1);
+    assert.equal(chevrons.length, 1);
+    assert.equal(fullLabels[0].type, "span");
+    assert.equal(shortLabels[0].type, "span");
+    assert.equal(normalizedText(fullLabels[0]), group.label);
+    assert.equal(normalizedText(shortLabels[0]), group.shortLabel);
+    assert.equal(String(shortLabels[0].props["aria-hidden"]), "true");
+    assert.equal(normalizedText(chevrons[0]), "⌄");
+    assert.equal(String(chevrons[0].props["aria-hidden"]), "true");
     assert.equal(trigger.props["aria-controls"], panel.props.id);
     assert.equal(panel.props["aria-labelledby"], trigger.props.id);
     const isOpen = group.key === openKey;
@@ -526,7 +548,27 @@ function compliantCatalogAnchors(view) {
     assert.equal(anchor.props.rel, "nofollow sponsored noopener noreferrer");
   }
 }
+const originalDocument = globalThis.document;
+const pointerListeners = new Set();
+const pointerDocument = {
+  addEventListener(type, listener) {
+    if (type === "pointerdown") pointerListeners.add(listener);
+  },
+  removeEventListener(type, listener) {
+    if (type === "pointerdown") pointerListeners.delete(listener);
+  },
+};
+const pointerDown = (target) => {
+  for (const listener of pointerListeners) listener({ target });
+};
+function headerMenuRoot(view) {
+  const root = withClass(view.root, "header-menu-groups")[0];
+  // Supply only DOM containment for event-boundary tests, not layout or CSS.
+  root.contains = (target) => find(root, (node) => node === target).length > 0;
+  return root;
+}
 try {
+  globalThis.document = pointerDocument;
   let navigations = 0;
   const header = await mount("HeaderNavigation", {
     onNavigate: () => navigations++,
@@ -544,7 +586,12 @@ try {
     await toggleHeader(header, group.key);
     assertHeaderState(header, group.key);
   }
-  const menuRoot = withClass(header.root, "header-menu-groups")[0];
+  const menuRoot = headerMenuRoot(header);
+  assert.equal(
+    pointerListeners.size,
+    1,
+    "One outside-pointer listener per header",
+  );
   menuRoot.props.onKeydown({ key: "Enter" });
   await nextTick();
   assertHeaderState(header, "help");
@@ -587,19 +634,24 @@ try {
     ),
   );
   await toggleHeader(header, "categories");
+  menuRoot.props.onFocusout({
+    relatedTarget: headerTrigger(header, "archive"),
+  });
+  await nextTick();
+  assertHeaderState(header, "categories");
   menuRoot.props.onFocusout({ relatedTarget: null });
   await nextTick();
   assertHeaderState(header);
 
-  // The existing harness exposes reactive component props through the Vue app.
   await toggleHeader(header, "archive");
-  header.app._instance.props.mobileOpen = true;
+  pointerDown(headerTrigger(header, "archive"));
+  await nextTick();
+  assertHeaderState(header, "archive");
+  pointerDown({});
   await nextTick();
   assertHeaderState(header);
-  await toggleHeader(header, "help");
-  header.app._instance.props.mobileOpen = false;
-  await nextTick();
-  assertHeaderState(header);
+
+  // The existing harness exposes reactive route props through the Vue app.
   await toggleHeader(header, "categories");
   header.app._instance.props.currentPath = "/methodology";
   await nextTick();
@@ -612,6 +664,8 @@ try {
   assert.equal(currentLinks[0].props.href, "/methodology");
 
   const otherHeader = await mount("HeaderNavigation");
+  headerMenuRoot(otherHeader);
+  assert.equal(pointerListeners.size, 2);
   assertHeaderState(otherHeader);
   await toggleHeader(header, "categories");
   await toggleHeader(otherHeader, "help");
@@ -621,7 +675,15 @@ try {
   assertHeaderState(header);
   assertHeaderState(otherHeader, "help");
   otherHeader.app.unmount();
+  assert.equal(pointerListeners.size, 1);
   header.app.unmount();
+  assert.equal(
+    pointerListeners.size,
+    0,
+    "Unmount removes outside-pointer listeners",
+  );
+  if (originalDocument === undefined) delete globalThis.document;
+  else globalThis.document = originalDocument;
 
   const categories = await mount("CatalogCategories");
   assertCategoryCards(categories);
@@ -1121,11 +1183,13 @@ try {
   );
   footer.app.unmount();
   console.log(
-    "PASS header: three exact groups and all ten attributed category filters; shared browse/help/Discord footer links; valid ARIA IDs, initially hidden panels, open/close/exclusive switching, Escape focus return, all-link close/navigate, focusout, mobile/route prop resets and independent Vue instances.",
+    "PASS header: three exact accessible full labels and separate phone labels; all ten attributed category filters; shared browse/help/Discord footer links; valid ARIA IDs, initially hidden panels, open/close/exclusive switching, Escape focus return, all-link close/navigate, inside/outside focus and pointer boundaries, route prop reset, independent Vue instances and listener cleanup.",
   );
   console.log(
     `PASS: ${filterCases.length} attributed catalog filters; ${catalogCategories.length} illustrated category cards and exact campaigns; default three-card summary with nonlinked dossier/date cards and restored memory-only inputs; removed detailed status layout/ledger, routes and homepage modules/copy; secondary hero CTA absent and methodology scope CTA retained; reading/community/FAQ; search/date/status boundaries; complete standalone Vue finder/combined search/empty/reset/scoped isolation; ${types.length} real type-page finders retain original state and home/current breadcrumbs; revision panel existence/expand/collapse/evidence and memory-only diff fixture; ${records.length} dossiers with home/current breadcrumbs; unknown dossier returns home; retained footer links/disclosures.`,
   );
 } finally {
+  if (originalDocument === undefined) delete globalThis.document;
+  else globalThis.document = originalDocument;
   await cleanup();
 }

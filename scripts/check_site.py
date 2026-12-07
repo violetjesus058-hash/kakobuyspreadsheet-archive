@@ -58,6 +58,7 @@ class Node:
         return result
 
     def text(self):
+        # Parsed content includes CSS-hidden labels/panels; this is not rendered visibility.
         return ' '.join(' '.join(c.text() if isinstance(c, Node) else c for c in self.children).split())
 
     def has_class(self, name):
@@ -129,13 +130,13 @@ def check_navigation_data(model):
     assert model['productRel'] == 'nofollow sponsored noopener noreferrer'
     assert model['communityRel'] == 'noopener noreferrer'
     expected = [
-        {'key': 'categories', 'label': 'Explore categories', 'links': [
+        {'key': 'categories', 'label': 'Explore categories', 'shortLabel': 'Categories', 'links': [
             {'label': item['label'], 'href': model['headerCategoryLinks'][item['value']],
              'target': '_blank', 'rel': model['productRel']}
             for item in categories
         ]},
-        {'key': 'archive', 'label': 'Browse the archive', 'links': model['browseLinks']},
-        {'key': 'help', 'label': 'Help & contribute', 'links': model['helpLinks'] + [
+        {'key': 'archive', 'label': 'Browse the archive', 'shortLabel': 'Archive', 'links': model['browseLinks']},
+        {'key': 'help', 'label': 'Help & contribute', 'shortLabel': 'Help', 'links': model['helpLinks'] + [
             {'label': 'Submit a source / report a dead link', 'href': model['discord'],
              'target': '_blank', 'rel': model['communityRel']},
         ]},
@@ -165,13 +166,38 @@ def check_navigation_links(container, expected, location):
 
 
 def check_header_navigation(doc, model, location):
+    headers = by_class(doc, 'site-header')
+    assert len(headers) == 1 and headers[0].tag == 'header', (location, 'Site header')
+    inner = by_class(headers[0], 'header-inner')
+    assert len(inner) == 1
     navigation = by_class(doc, 'primary-navigation')
     assert len(navigation) == 1, (location, 'Primary navigation')
-    menus = by_class(navigation[0], 'header-menu-groups')
+    navigation = navigation[0]
+    assert navigation.tag == 'nav' and navigation.attrs.get('id') == 'primary-navigation'
+    assert navigation.attrs.get('aria-label') == 'Primary navigation'
+    assert navigation.parent is inner[0], (location, 'Outer navigation stays in the header flow')
+    for node in [headers[0], inner[0], navigation]:
+        assert 'hidden' not in node.attrs and node.attrs.get('aria-hidden') != 'true'
+        assert not re.search(r'(?:^|;)\s*display\s*:\s*none\b', node.attrs.get('style', ''))
+        assert not node.has_class('is-open'), (location, 'No outer drawer state')
+    assert not by_class(doc, 'menu-toggle'), (location, 'No outer Menu/Close toggle')
+    wordmarks = by_class(headers[0], 'site-wordmark')
+    catalogs = by_class(doc, 'header-catalog')
+    assert len(wordmarks) == len(catalogs) == 1
+    assert wordmarks[0].parent is catalogs[0].parent is inner[0]
+    assert catalogs[0].tag == 'a' and not by_class(navigation, 'header-catalog')
+    assert [node for node in inner[0].children if isinstance(node, Node)] == [wordmarks[0], navigation, catalogs[0]], (location, 'Wordmark, navigation and sibling catalog CTA')
+    assert 'Open catalog' in catalogs[0].text()
+    assert parse_qs(urlsplit(catalogs[0].attrs['href']).query).get('utm_campaign') == ['nav']
+    menus = by_class(navigation, 'header-menu-groups')
     assert len(menus) == 1, (location, 'Header menu container')
+    assert menus[0].parent is navigation
+    assert [node for node in navigation.children if isinstance(node, Node)] == menus
     groups = by_class(menus[0], 'header-menu-group')
     assert len(groups) == len(model['headerMenuGroups']) == 3, (location, 'Header menu groups')
+    assert all(group.parent is menus[0] for group in groups), (location, 'Three root groups')
     assert len(by_class(doc, 'header-menu-trigger')) == len(by_class(doc, 'header-menu-panel')) == 3
+    assert headers[0].all('button') == by_class(headers[0], 'header-menu-trigger')
     footer = doc.all('footer')
     assert len(footer) == 1
     for group, expected in zip(groups, model['headerMenuGroups']):
@@ -181,7 +207,16 @@ def check_header_navigation(doc, model, location):
         assert len(triggers) == len(panels) == 1, (location, key, 'Trigger/panel pairing')
         trigger, panel = triggers[0], panels[0]
         assert trigger.tag == 'button' and trigger.attrs.get('type') == 'button'
-        assert navigation_label(trigger) == expected['label'], (location, key, 'Group label')
+        assert trigger.attrs.get('aria-label') == expected['label'], (location, key, 'Full accessible label')
+        full_labels = by_class(trigger, 'header-menu-label-full')
+        short_labels = by_class(trigger, 'header-menu-label-short')
+        chevrons = by_class(trigger, 'header-menu-chevron')
+        assert len(full_labels) == len(short_labels) == len(chevrons) == 1
+        assert full_labels[0].tag == short_labels[0].tag == chevrons[0].tag == 'span'
+        assert full_labels[0].text() == expected['label'], (location, key, 'Wide label')
+        assert short_labels[0].text() == expected['shortLabel'], (location, key, 'Phone label')
+        assert short_labels[0].attrs.get('aria-hidden') == 'true'
+        assert chevrons[0].text() == '⌄' and chevrons[0].attrs.get('aria-hidden') == 'true'
         assert trigger.attrs.get('id') == 'header-trigger-' + key
         assert trigger.attrs.get('aria-controls') == panel.attrs.get('id') == 'header-panel-' + key
         assert panel.attrs.get('aria-labelledby') == trigger.attrs['id']
@@ -209,6 +244,80 @@ def check_header_navigation(doc, model, location):
                 assert header_query.pop('utm_campaign') == ['nav_category']
                 assert footer_query.pop('utm_campaign') == ['footer_category']
                 assert header_query == footer_query, (location, 'Header/footer category filter parity')
+
+
+def css_rules(source, media=()):
+    """Read flat rule declarations and media ancestry, not browser-computed CSS."""
+    source = re.sub(r'/\*.*?\*/', '', source, flags=re.S)
+    cursor = 0
+    while (opening := source.find('{', cursor)) != -1:
+        selector = source[cursor:opening].rsplit(';', 1)[-1].strip()
+        closing, depth = opening + 1, 1
+        while closing < len(source) and depth:
+            depth += (source[closing] == '{') - (source[closing] == '}')
+            closing += 1
+        assert depth == 0, 'Unbalanced stylesheet block'
+        body = source[opening + 1:closing - 1]
+        if selector.startswith('@media'):
+            yield from css_rules(body, media + (selector,))
+        elif not selector.startswith('@'):
+            declarations = dict(part.strip().split(':', 1) for part in body.split(';') if ':' in part)
+            declarations = {key.strip(): re.sub(r'\s+', ' ', value.strip()) for key, value in declarations.items()}
+            yield media, [item.strip() for item in selector.split(',')], declarations
+        cursor = closing
+
+
+def check_header_sources(layout_source):
+    navigation_source = (ROOT / '.vitepress/theme/HeaderNavigation.vue').read_text()
+    custom_css = (ROOT / '.vitepress/theme/custom.css').read_text()
+    navigation_css = (ROOT / '.vitepress/theme/navigation.css').read_text()
+    for obsolete in ['menuOpen', 'mobileOpen', 'menu-toggle', 'is-open']:
+        assert obsolete not in layout_source + navigation_source + custom_css + navigation_css, ('Deprecated outer menu state/rules', obsolete)
+    component = re.findall(r'<HeaderNavigation\b([^>]*)\s*/>', layout_source)
+    assert len(component) == 1
+    assert component[0].strip() == ':current-path="route.path"', 'HeaderNavigation receives only the current route'
+    assert re.search(r'watch\(\s*\(\)\s*=>\s*props\.currentPath\b', navigation_source), 'Keep route-change close behavior'
+    assert re.search(r':aria-label\s*=\s*"group\.label"', navigation_source)
+    assert '@import "./navigation.css";' in custom_css
+    rules = list(css_rules(navigation_css + '\n' + custom_css))
+
+    def declarations(selector, max_width=None):
+        result = {}
+        for media, selectors, values in rules:
+            expected_media = () if max_width is None else (f'@media (max-width: {max_width}px)',)
+            if media == expected_media and any(item in {selector, '.site-header ' + selector} for item in selectors):
+                result.update(values)
+        return result
+
+    def require(selector, expected, max_width=None):
+        actual = declarations(selector, max_width)
+        for key, value in expected.items():
+            assert actual.get(key) == value, ('Header CSS source', max_width, selector, key, actual.get(key), value)
+
+    # Source contracts supplement, but do not replace, the parent's viewport screenshots.
+    for media, selectors, values in rules:
+        for selector in selectors:
+            if selector.removeprefix('.site-header ') in {'.primary-navigation', '.header-menu-groups'}:
+                assert values.get('display') != 'none', ('Always-visible root navigation', media, selector)
+                assert values.get('flex-direction') not in {'column', 'column-reverse'}, ('Horizontal root groups', media, selector)
+            if selector.removeprefix('.site-header ') == '.primary-navigation':
+                assert values.get('position') not in {'absolute', 'fixed'}, ('No outer navigation drawer', media)
+    require('.header-inner', {'display': 'grid', 'grid-template-columns': 'auto minmax(0, 1fr) auto'})
+    require('.primary-navigation', {'display': 'flex'})
+    require('.header-menu-groups', {'display': 'flex'})
+    require('.header-menu-panel', {'position': 'absolute'})
+    require('.header-menu-label-short', {'display': 'none'})
+    assert declarations('.header-menu-label-full').get('display') != 'none', 'Full labels remain visible on wide screens'
+    require('.header-inner', {'grid-template-columns': 'minmax(0, 1fr) auto'}, 1050)
+    require('.primary-navigation', {'grid-column': '1 / -1', 'grid-row': '2', 'width': '100%'}, 1050)
+    require('.header-catalog', {'grid-column': '2', 'grid-row': '1'}, 1050)
+    require('.header-menu-groups', {'width': '100%', 'justify-content': 'space-between'}, 1050)
+    require('.header-menu-groups', {'display': 'grid', 'position': 'relative', 'grid-template-columns': 'repeat(3, minmax(0, 1fr))'}, 600)
+    require('.header-menu-group', {'position': 'static'}, 600)
+    require('.header-menu-trigger', {'width': '100%'}, 600)
+    require('.header-menu-label-full', {'display': 'none'}, 600)
+    require('.header-menu-label-short', {'display': 'inline'}, 600)
+    require('.header-menu-group .header-menu-panel', {'top': 'calc(100% + 8px)', 'left': '0', 'right': '0', 'width': '100%', 'max-width': '100%'}, 600)
 
 
 def is_removed_route(value):
@@ -403,6 +512,7 @@ def main():
     home_source = (ROOT / '.vitepress/theme/HomePage.vue').read_text()
     assert re.search(r'<StatusBoard\s*/>', home_source), 'Home must use the unqualified three-card StatusBoard'
     layout_source = (ROOT / '.vitepress/theme/Layout.vue').read_text()
+    check_header_sources(layout_source)
     normal_error_match = re.search(r'<div v-if="page\.isNotFound"[^>]*>(.*?)</div>', layout_source, re.S)
     assert normal_error_match, 'Normal client-rendered 404 view must remain'
     normal_error = Document(normal_error_match.group(1)).root
@@ -576,7 +686,7 @@ def main():
     assert ORIGIN + '/sitemap.xml' in (DIST / 'robots.txt').read_text()
     css = (ROOT / '.vitepress/theme/custom.css').read_text()
     assert 'prefers-reduced-motion' in css and '@media' in css
-    print(f"PASS header: all {len(routes)} rendered routes retain three labeled, initially closed groups with valid ARIA controls; ten exact catalog filters/nav_category campaigns and shared browse/help/Discord footer destinations.")
+    print(f"PASS header: all {len(routes)} rendered routes retain always-visible outer navigation, a sibling catalog CTA, three full accessible/short phone labels and initially closed groups with valid ARIA controls; desktop single row, tablet two rows, phone three-column strip-contained dropdown CSS; no outer drawer/toggle state; ten exact catalog filters/nav_category campaigns and shared browse/help/Discord footer destinations.")
     print(f"PASS homepage: removed modules/copy and secondary hero CTA; {len(model['catalogCategories'])} original illustrated category cards, exact filters/campaigns, disclosures, computed nonlinked summary cards and retained reading/scope/community/FAQ with methodology scope link.")
     print(f"PASS removal: /archive and /status source/build pages, routes, links, schema breadcrumbs, redirect entries, original titles and status-only content absent; normal/noscript 404 returns home; all {len(model['types'])} type pages retain complete, originally scoped finders.")
     print(f'PASS: {len(routes)} routes; {len(records)} real source records; {product_count} compliant catalog anchors; exact sitemap and self-hosted resources.')

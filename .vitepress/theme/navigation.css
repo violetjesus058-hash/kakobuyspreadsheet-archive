@@ -21,6 +21,9 @@
   font-weight: 500;
   white-space: nowrap;
 }
+.header-menu-label-short {
+  display: none;
+}
 .header-menu-trigger:hover,
 .header-menu-trigger[aria-expanded="true"] {
   background: #fff0f3;
@@ -37,7 +40,7 @@
 .header-menu-panel {
   position: absolute;
   top: calc(100% + 8px);
-  right: 0;
+  left: 0;
   z-index: 40;
   width: 290px;
   max-width: calc(100vw - 40px);
@@ -49,6 +52,10 @@
   border-radius: 14px;
   background: var(--white);
   box-shadow: 0 15px 35px #762d4420;
+}
+.header-menu-group:last-child .header-menu-panel {
+  left: auto;
+  right: 0;
 }
 .header-menu-panel ul {
   list-style: none;
@@ -74,31 +81,66 @@
 .header-menu-panel a:focus-visible {
   outline-offset: -3px;
 }
-@media (max-width: 900px) {
-  .header-menu-groups {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 4px;
+.site-header .header-catalog {
+  padding: 11px 17px;
+  min-height: 44px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+@media (max-width: 1050px) {
+  .site-header .header-inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px 16px;
+    padding-block: 14px;
+  }
+  .site-header .primary-navigation {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: flex-start;
     width: 100%;
+  }
+  .header-menu-groups {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .header-catalog {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+@media (max-width: 600px) {
+  .header-menu-groups {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .header-menu-group {
+    position: static;
   }
   .header-menu-trigger {
     width: 100%;
-    padding: 12px 10px;
-    font-size: 0.9rem;
-    text-align: left;
+    justify-content: center;
+    padding: 10px 6px;
+    font-size: 0.81rem;
+    background: #fff7f8;
   }
-  .header-menu-panel {
-    position: static;
+  .header-menu-label-full {
+    display: none;
+  }
+  .header-menu-label-short {
+    display: inline;
+  }
+  .header-menu-group .header-menu-panel {
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
     width: 100%;
     max-width: 100%;
-    max-height: min(55vh, 360px);
-    margin: 4px 0 8px;
-    box-shadow: none;
   }
-  .site-header .primary-navigation {
-    max-height: calc(100vh - 76px);
-    max-height: calc(100dvh - 76px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
+  .site-header .header-catalog {
+    gap: 6px;
+    padding: 10px 11px;
+    font-size: 0.75rem;
   }
 }
