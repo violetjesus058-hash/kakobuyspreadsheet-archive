@@ -1,0 +1,26 @@
+{
+  "id": "ARCH-2026-001",
+  "name": "ProductSite Kakobuy catalog view",
+  "url": "https://productsite-8wf.pages.dev/?view=styles&platform=kakobuy",
+  "author": "RIVORA (self-described publisher/site brand); individual author and operator not established.",
+  "type": "catalog-viewer",
+  "status": "source-checked",
+  "checkedAt": "2026-12-07",
+  "provenance": "The supplied public URL was read directly on 7 December 2026. It presents itself as RIVORA Product Catalog and titles the view RIVORA Style Catalog - Kakobuy Spreadsheet. The root page also identifies the site as RIVORA. RIVORA is therefore recorded only as the self-described publisher/site brand, not an independently identified person or company. Sources: https://productsite-8wf.pages.dev/?view=styles&platform=kakobuy and https://productsite-8wf.pages.dev/.",
+  "inclusionRationale": "This is a defensible catalog-viewer entry because the supplied page exposes a Kakobuy-filtered product-style catalog, rather than merely mentioning Kakobuy. Its readable interface includes category, brand, platform, price and sorting controls, plus tabular product metadata and View actions for agent links. Although its heading uses Spreadsheet, the observed source is a web catalog interface, not an established master spreadsheet. Inclusion documents this public discovery source without recommending purchases or endorsing its listings. Source: https://productsite-8wf.pages.dev/?view=styles&platform=kakobuy.",
+  "auditScope": "The check covered public text extraction of the exact candidate URL and the indexed root page, following one web search for this candidate. It established readable source content, displayed branding and the active Kakobuy filter only. No controls were operated, product details opened, agent links followed or products sampled; productLinksTested is zero. Source-checked means the source pages were read, not that item descriptions, authenticity, prices, availability or downstream links were verified. Sources: https://productsite-8wf.pages.dev/?view=styles&platform=kakobuy and https://productsite-8wf.pages.dev/.",
+  "curatorNote": "Retain the full query URL because it identifies the Kakobuy-filtered view; the root extraction displayed Oopbuy in its product table and should not substitute for that view. Treat the site's compatibility wording, recovery banner and displayed catalog totals as publisher claims, not archive findings. Some style strings in the candidate extraction contain garbled characters, limiting textual interpretation. This independent archive records a source, not a store, affiliation, authenticity guarantee or endorsement. Source: https://productsite-8wf.pages.dev/?view=styles&platform=kakobuy.",
+  "productLinksTested": 0,
+  "evidenceUrls": [
+    "https://productsite-8wf.pages.dev/?view=styles&platform=kakobuy",
+    "https://productsite-8wf.pages.dev/"
+  ],
+  "unverifiedClaims": [
+    "The publisher's banner says Kakobuy links are working again and a recent access issue was fixed; neither link functionality nor the historical incident was verified.",
+    "The publisher's compatibility claim for Kakobuy and other agents was not tested.",
+    "Displayed catalog totals, platform coverage, curation and any checking or freshness implications were not independently verified.",
+    "Product descriptions, brand attribution, authenticity, prices, sizes, availability and buying outcomes were not verified.",
+    "Individual authorship, legal operator identity, ownership, affiliation and commercial or affiliate relationships were not established."
+  ],
+  "evidencePath": "/home/ubuntu/new-repos-dec2026/archive-research/ARCH-2026-001.md"
+}

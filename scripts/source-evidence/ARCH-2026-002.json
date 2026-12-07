@@ -1,0 +1,26 @@
+{
+  "id": "ARCH-2026-002",
+  "name": "KakoBuy QC Sheet independent catalog",
+  "url": "https://kakobuyqcsheet.com/",
+  "author": "KakobuyQCSheet.com (self-described publisher; individual author and legal operator not established)",
+  "type": "category-index",
+  "status": "source-checked",
+  "checkedAt": "2026-12-07",
+  "provenance": "The public homepage at https://kakobuyqcsheet.com/ identifies KakobuyQCSheet.com as an independent educational and shopping-research resource, explicitly denying official Kakobuy affiliation and order or payment handling. Its beginner guide at https://kakobuyqcsheet.com/blog/kakobuy-qc-sheet-beginners-guide repeats that description and displays April 30, 2026. These are publisher statements, not independently verified organizational facts. No individual author or legal operator was established from the two pages read.",
+  "inclusionRationale": "The homepage provides an English navigation hub for QC guidance, photo-reference pages and spreadsheet references, plus category links for shoes, clothing and accessories. Its visible product-browsing and category destinations point to spreadsheetckj.com. This supports inclusion as a category-index and contextual discovery resource, rather than a directly inspected master spreadsheet or demonstrated catalog viewer. The archive can document this public source without endorsing its linked merchandise or publisher claims.",
+  "auditScope": "Read the public homepage and the publisher's beginner guide through text extraction on December 7, 2026. Checked the source's self-description, displayed navigation, category-link destinations and visible guide date only. Source-checked means these source pages were readable; it does not establish item correctness, authenticity, QC-photo provenance or working product links. No individual product links, external catalog pages, ordering flows or shipping services were opened or tested.",
+  "curatorNote": "Retain the homepage as the canonical archive entry, with a clear external-catalog caveat: several prominent browsing links leave this domain for spreadsheetckj.com. Treat its independence, community-photo descriptions and research-quality language as self-description, not certification. The beginner guide itself warns that spreadsheet links, prices and availability can change. This record is a source-discovery reference, not a store listing, purchasing recommendation or assurance that any underlying item is genuine or available.",
+  "productLinksTested": 0,
+  "evidenceUrls": [
+    "https://kakobuyqcsheet.com/",
+    "https://kakobuyqcsheet.com/blog/kakobuy-qc-sheet-beginners-guide"
+  ],
+  "unverifiedClaims": [
+    "The publisher's claimed independence, non-affiliation and absence of sales, payment or shipping operations were not independently established.",
+    "Descriptions of community-submitted or real QC photos do not establish photo provenance, representativeness or correspondence to particular products.",
+    "No item correctness, authenticity, seller quality, prices, availability or functioning product links were verified.",
+    "The guide's April 30, 2026 date is a displayed publisher date, not independently verified publication history.",
+    "External spreadsheetckj.com destinations were observed in source-page links but were not visited or evaluated; no ownership relationship was established."
+  ],
+  "evidencePath": "/home/ubuntu/new-repos-dec2026/archive-research/ARCH-2026-002.md"
+}

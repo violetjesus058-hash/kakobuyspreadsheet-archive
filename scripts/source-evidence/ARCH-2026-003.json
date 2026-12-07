@@ -1,0 +1,26 @@
+{
+  "id": "ARCH-2026-003",
+  "name": "KKSpread Kakobuy resource",
+  "url": "https://kkspread.com/",
+  "author": "Not established; the page identifies kkspread.com as the platform but names no individual author or legal publisher.",
+  "type": "category-index",
+  "status": "source-checked",
+  "checkedAt": "2026-12-07",
+  "provenance": "The public entry point https://kkspread.com/ was located through search and read directly. Its title and main heading are 'Kakobuy Spreadsheets'; the footer identifies the platform as kkspread.com without naming an individual author or legal publisher. The landing-page HTML contains category links to spreadsheetskakobuy.com and a Kakobuy registration link. This establishes the observed entry page and its outbound structure, not common ownership of those domains or affiliation with Kakobuy.",
+  "inclusionRationale": "Include this as a category index rather than a master spreadsheet: the page at https://kkspread.com/ organizes outbound browsing under categories such as Shoes, Hoodies, T-Shirts, Accessories and Electronics. Those category anchors point to shop paths on another domain. It is relevant to an independent Kakobuy source archive because it documents a public discovery entry point, while its commercial-facing navigation and promotional language require clear separation from archive endorsement.",
+  "auditScope": "Checked only the public landing page at https://kkspread.com/ on 2026-12-07. Text extraction was supplemented by inspection of the same page's returned HTML, including title, headings, footer and anchor destinations. No category destination, registration destination, product listing or purchasing flow was opened or tested. Source-checked means the source page was read, not that items, QC material, authenticity, availability or working product links were verified. Product links tested: zero.",
+  "curatorNote": "Present this record as a navigational resource, not a store recommendation or assurance of product quality. At https://kkspread.com/ the publisher describes an informational platform and disclaims control over third-party products; that is its own position, not an independently established legal conclusion. Keep the cross-domain category destinations visible as a provenance limitation. Promotional verification language, advertised totals and update frequency remain unverified, and no historical migration or dead-link conclusion is supported by this check.",
+  "productLinksTested": 0,
+  "evidenceUrls": [
+    "https://kkspread.com/"
+  ],
+  "unverifiedClaims": [
+    "The page's claims of verified products, verified QC photos and quality reviews were not independently checked.",
+    "Advertised product or spreadsheet-item totals were not audited.",
+    "The advertised daily database update frequency was not verified.",
+    "Ownership, maintenance responsibility and any commercial relationship between kkspread.com, spreadsheetskakobuy.com and Kakobuy were not established.",
+    "The publisher's informational-platform disclaimer is self-description, not independent verification of its business or legal status.",
+    "Category destinations, product availability, authenticity, safety and product-link functionality were not tested."
+  ],
+  "evidencePath": "/home/ubuntu/new-repos-dec2026/archive-research/ARCH-2026-003.md"
+}

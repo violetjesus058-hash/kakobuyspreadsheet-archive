@@ -1,0 +1,18 @@
+{
+  "name": "kakobuyspreadsheet-archive",
+  "version": "1.0.0",
+  "description": "Independent English Kakobuy archival index with cited source records and transparent check scope.",
+  "type": "module",
+  "scripts": {
+    "dev": "vitepress dev",
+    "build": "node scripts/generate_records.mjs && vitepress build",
+    "preview": "vitepress preview",
+    "check": "python3 scripts/check_site.py && node scripts/check_interactions.mjs"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.3",
+    "vitepress": "^1.0.0",
+    "vue": "^3.4.0"
+  },
+  "packageManager": "pnpm@10.15.1"
+}

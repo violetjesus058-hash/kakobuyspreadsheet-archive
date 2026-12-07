@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kakobuyspreadsheet-archive.com/sitemap.xml

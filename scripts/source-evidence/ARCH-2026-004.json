@@ -1,0 +1,30 @@
+{
+  "id": "ARCH-2026-004",
+  "name": "Puro Classico KakoBuy Spreadsheet",
+  "url": "https://www.puroclassico.com/kakobuy-spreadsheet",
+  "author": "Puro Classico (self-described publisher); individual author or legal operator not established.",
+  "type": "catalog-viewer",
+  "status": "source-checked",
+  "checkedAt": "2026-12-07",
+  "provenance": "Located the first-party Puro Classico website through public search, then read its homepage, dedicated KakoBuy page and About page. The homepage links directly to the dedicated page, establishing a defensible source for this candidate. Puro Classico describes itself as an independent directory of third-party marketplace listings. This is publisher self-description, not verified corporate identity; no individual author or legal operator was established. Sources: https://www.puroclassico.com/ and https://www.puroclassico.com/about.",
+  "inclusionRationale": "The dedicated source explicitly identifies itself as a KakoBuy spreadsheet and displays a web catalog with named listings, prices, categories and Buy controls. Its explanatory text connects this agent-specific view to the broader Puro Classico catalog. It therefore fits an independent source archive as a catalog-viewer, rather than a downloadable master-sheet or a batch log. Inclusion documents this public source's existence and format, not its recommendations or merchandise. Source: https://www.puroclassico.com/kakobuy-spreadsheet.",
+  "auditScope": "On 7 December 2026, read public text from the dedicated KakoBuy page, homepage and About page; also read a search-discovered Beacons profile. No login, forms, agent selection or other interaction was used. No individual product page, outbound purchase link or QC image was tested. Product links tested: zero. Source-checked means the source pages were readable, not that items, authenticity, availability, prices, QC evidence or destination links were validated. Sources: https://www.puroclassico.com/kakobuy-spreadsheet and https://www.puroclassico.com/about.",
+  "curatorNote": "Preserve the candidate's familiar title, but label its actual format as a web catalog. The publisher says it does not sell, stock or ship goods and discloses commissions from shopping-agent links. Those disclosures matter when interpreting its recommendations. Treat catalog-size figures, freshness labels, link-check schedules and buyer-QC assertions as publisher claims only. Archive inclusion is neither a store listing nor an endorsement of Puro Classico, KakoBuy, sellers or products. Source: https://www.puroclassico.com/about.",
+  "productLinksTested": 0,
+  "evidenceUrls": [
+    "https://www.puroclassico.com/kakobuy-spreadsheet",
+    "https://www.puroclassico.com/",
+    "https://www.puroclassico.com/about",
+    "https://beacons.ai/puroclassico"
+  ],
+  "unverifiedClaims": [
+    "Catalog totals and QC-photo totals are publisher claims and differ across the pages read; no total was independently counted or adopted as verified.",
+    "The dedicated page's update date, last-link-check date, recent-addition count and weekly link-check schedule were not independently verified.",
+    "Claims that QC photos are genuine buyer or warehouse photographs, and claims about catalog rankings or curation quality, were not independently verified.",
+    "No product correctness, authenticity, availability, seller reliability, current price or working destination link was verified.",
+    "Publisher statements about KakoBuy fees, shipping, customs, storage, inspection and coupon offers were outside this source audit and were not verified.",
+    "The publisher's independence, funding model and sourcing descriptions are self-reported; the individual author and legal operator remain unestablished.",
+    "The Beacons profile displays HaulHelper, but its relationship to the Puro Classico operator was not established and it was not used to assign authorship."
+  ],
+  "evidencePath": "/home/ubuntu/new-repos-dec2026/archive-research/ARCH-2026-004.md"
+}

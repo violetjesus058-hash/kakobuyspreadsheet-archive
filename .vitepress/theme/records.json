@@ -1,0 +1,238 @@
+[
+  {
+    "id": "ARCH-2026-001",
+    "author": "RIVORA (self-described publisher/site brand); individual author and operator not established.",
+    "type": "catalog-viewer",
+    "status": "source-checked",
+    "checkedAt": "2026-12-07",
+    "provenance": "The supplied public URL was read directly on 7 December 2026. It presents itself as RIVORA Product Catalog and titles the view RIVORA Style Catalog - Kakobuy Spreadsheet. The root page also identifies the site as RIVORA. RIVORA is therefore recorded only as the self-described publisher/site brand, not an independently identified person or company.",
+    "inclusionRationale": "This is a defensible catalog-viewer entry because the supplied page exposes a Kakobuy-filtered product-style catalog, rather than merely mentioning Kakobuy. Its readable interface includes category, brand, platform, price and sorting controls, plus tabular product metadata and View actions for agent links. Although its heading uses Spreadsheet, the observed source is a web catalog interface, not an established master spreadsheet. Inclusion documents this public discovery source without recommending purchases or endorsing its listings.",
+    "auditScope": "The check covered public text extraction of the exact candidate URL and the indexed root page, following one web search for this candidate. It established readable source content, displayed branding and the active Kakobuy filter only. No controls were operated, product details opened, agent links followed or products sampled; productLinksTested is zero. Source-checked means the source pages were read, not that item descriptions, authenticity, prices, availability or downstream links were verified.",
+    "curatorNote": "Retain the full query URL because it identifies the Kakobuy-filtered view; the root extraction displayed Oopbuy in its product table and should not substitute for that view. Treat the site's compatibility wording, recovery banner and displayed catalog totals as publisher claims, not archive findings. Some style strings in the candidate extraction contain garbled characters, limiting textual interpretation. This independent archive records a source, not a store, affiliation, authenticity guarantee or endorsement.",
+    "productLinksTested": 0,
+    "evidenceUrls": [
+      "https://productsite-8wf.pages.dev/?view=styles&platform=kakobuy"
+    ],
+    "unverifiedClaims": [
+      "The publisher's banner says Kakobuy links are working again and a recent access issue was fixed; neither link functionality nor the historical incident was verified.",
+      "The publisher's compatibility claim for Kakobuy and other agents was not tested.",
+      "Displayed catalog totals, platform coverage, curation and any checking or freshness implications were not independently verified.",
+      "Product descriptions, brand attribution, authenticity, prices, sizes, availability and buying outcomes were not verified.",
+      "Individual authorship, legal operator identity, ownership, affiliation and commercial or affiliate relationships were not established."
+    ],
+    "sourceUrl": "https://productsite-8wf.pages.dev/?view=styles&platform=kakobuy",
+    "title": "RIVORA Kakobuy Catalog View",
+    "publisher": "RIVORA",
+    "summary": "The supplied Kakobuy-filtered catalog viewer, recorded separately from the sources it may resemble.",
+    "accessioned": "2026-12-07",
+    "slug": "arch-2026-001",
+    "keywords": ["RIVORA", "Kakobuy", "provenance", "spreadsheet", "catalog"],
+    "revisions": [
+      {
+        "at": "2026-12-07",
+        "kind": "accession",
+        "title": "Accession created · source page checked",
+        "note": "Initial local accession after the public source was read. Source identity and format were recorded; product-link functionality was not tested.",
+        "evidenceUrls": [
+          "https://productsite-8wf.pages.dev/?view=styles&platform=kakobuy"
+        ],
+        "changes": []
+      }
+    ]
+  },
+  {
+    "id": "ARCH-2026-002",
+    "author": "KakobuyQCSheet.com (self-described publisher; individual author and legal operator not established)",
+    "type": "category-index",
+    "status": "source-checked",
+    "checkedAt": "2026-12-07",
+    "provenance": "The public homepage at https://kakobuyqcsheet.com/ identifies KakobuyQCSheet.com as an independent educational and shopping-research resource, explicitly denying official Kakobuy affiliation and order or payment handling. Its beginner guide at https://kakobuyqcsheet.com/blog/kakobuy-qc-sheet-beginners-guide repeats that description and displays April 30, 2026. These are publisher statements, not independently verified organizational facts. No individual author or legal operator was established from the two pages read.",
+    "inclusionRationale": "The homepage provides an English navigation hub for QC guidance, photo-reference pages and spreadsheet references, plus category links for shoes, clothing and accessories. Its visible product-browsing and category destinations point to spreadsheetckj.com. This supports inclusion as a category-index and contextual discovery resource, rather than a directly inspected master spreadsheet or demonstrated catalog viewer. The archive can document this public source without endorsing its linked merchandise or publisher claims.",
+    "auditScope": "Read the public homepage and the publisher's beginner guide through text extraction on December 7, 2026. Checked the source's self-description, displayed navigation, category-link destinations and visible guide date only. Source-checked means these source pages were readable; it does not establish item correctness, authenticity, QC-photo provenance or working product links. No individual product links, external catalog pages, ordering flows or shipping services were opened or tested.",
+    "curatorNote": "Retain the homepage as the canonical archive entry, with a clear external-catalog caveat: several prominent browsing links leave this domain for spreadsheetckj.com. Treat its independence, community-photo descriptions and research-quality language as self-description, not certification. The beginner guide itself warns that spreadsheet links, prices and availability can change. This record is a source-discovery reference, not a store listing, purchasing recommendation or assurance that any underlying item is genuine or available.",
+    "productLinksTested": 0,
+    "evidenceUrls": [
+      "https://kakobuyqcsheet.com/",
+      "https://kakobuyqcsheet.com/blog/kakobuy-qc-sheet-beginners-guide"
+    ],
+    "unverifiedClaims": [
+      "The publisher's claimed independence, non-affiliation and absence of sales, payment or shipping operations were not independently established.",
+      "Descriptions of community-submitted or real QC photos do not establish photo provenance, representativeness or correspondence to particular products.",
+      "No item correctness, authenticity, seller quality, prices, availability or functioning product links were verified.",
+      "The guide's April 30, 2026 date is a displayed publisher date, not independently verified publication history.",
+      "External spreadsheetckj.com destinations were observed in source-page links but were not visited or evaluated; no ownership relationship was established."
+    ],
+    "sourceUrl": "https://kakobuyqcsheet.com/",
+    "title": "KakoBuy QC Sheet",
+    "publisher": "KakobuyQCSheet.com",
+    "summary": "A category-led navigation hub with QC reading material and off-domain browsing links.",
+    "accessioned": "2026-12-07",
+    "slug": "arch-2026-002",
+    "keywords": [
+      "KakobuyQCSheet.com",
+      "Kakobuy",
+      "provenance",
+      "spreadsheet",
+      "category index"
+    ],
+    "revisions": [
+      {
+        "at": "2026-12-07",
+        "kind": "accession",
+        "title": "Accession created · source page checked",
+        "note": "Initial local accession after the public source was read. Source identity and format were recorded; product-link functionality was not tested.",
+        "evidenceUrls": [
+          "https://kakobuyqcsheet.com/",
+          "https://kakobuyqcsheet.com/blog/kakobuy-qc-sheet-beginners-guide"
+        ],
+        "changes": []
+      }
+    ]
+  },
+  {
+    "id": "ARCH-2026-003",
+    "author": "Not established; the page identifies kkspread.com as the platform but names no individual author or legal publisher.",
+    "type": "category-index",
+    "status": "source-checked",
+    "checkedAt": "2026-12-07",
+    "provenance": "The public entry point https://kkspread.com/ was located through search and read directly. Its title and main heading are 'Kakobuy Spreadsheets'; the footer identifies the platform as kkspread.com without naming an individual author or legal publisher. The landing-page HTML contains category links to spreadsheetskakobuy.com and a Kakobuy registration link. This establishes the observed entry page and its outbound structure, not common ownership of those domains or affiliation with Kakobuy.",
+    "inclusionRationale": "Include this as a category index rather than a master spreadsheet: the page at https://kkspread.com/ organizes outbound browsing under categories such as Shoes, Hoodies, T-Shirts, Accessories and Electronics. Those category anchors point to shop paths on another domain. It is relevant to an independent Kakobuy source archive because it documents a public discovery entry point, while its commercial-facing navigation and promotional language require clear separation from archive endorsement.",
+    "auditScope": "Checked only the public landing page at https://kkspread.com/ on 2026-12-07. Text extraction was supplemented by inspection of the same page's returned HTML, including title, headings, footer and anchor destinations. No category destination, registration destination, product listing or purchasing flow was opened or tested. Source-checked means the source page was read, not that items, QC material, authenticity, availability or working product links were verified. Product links tested: zero.",
+    "curatorNote": "Present this record as a navigational resource, not a store recommendation or assurance of product quality. At https://kkspread.com/ the publisher describes an informational platform and disclaims control over third-party products; that is its own position, not an independently established legal conclusion. Keep the cross-domain category destinations visible as a provenance limitation. Promotional verification language, advertised totals and update frequency remain unverified, and no historical migration or dead-link conclusion is supported by this check.",
+    "productLinksTested": 0,
+    "evidenceUrls": ["https://kkspread.com/"],
+    "unverifiedClaims": [
+      "The page's claims of verified products, verified QC photos and quality reviews were not independently checked.",
+      "Advertised product or spreadsheet-item totals were not audited.",
+      "The advertised daily database update frequency was not verified.",
+      "Ownership, maintenance responsibility and any commercial relationship between kkspread.com, spreadsheetskakobuy.com and Kakobuy were not established.",
+      "The publisher's informational-platform disclaimer is self-description, not independent verification of its business or legal status.",
+      "Category destinations, product availability, authenticity, safety and product-link functionality were not tested."
+    ],
+    "sourceUrl": "https://kkspread.com/",
+    "title": "KKSpread Source Index",
+    "publisher": "kkspread.com",
+    "summary": "A spreadsheet-named landing page whose visible browsing structure is a category index.",
+    "accessioned": "2026-12-07",
+    "slug": "arch-2026-003",
+    "keywords": [
+      "kkspread.com",
+      "Kakobuy",
+      "provenance",
+      "spreadsheet",
+      "category index"
+    ],
+    "revisions": [
+      {
+        "at": "2026-12-07",
+        "kind": "accession",
+        "title": "Accession created · source page checked",
+        "note": "Initial local accession after the public source was read. Source identity and format were recorded; product-link functionality was not tested.",
+        "evidenceUrls": ["https://kkspread.com/"],
+        "changes": []
+      }
+    ]
+  },
+  {
+    "id": "ARCH-2026-004",
+    "author": "Puro Classico (self-described publisher); individual author or legal operator not established.",
+    "type": "catalog-viewer",
+    "status": "source-checked",
+    "checkedAt": "2026-12-07",
+    "provenance": "Located the first-party Puro Classico website through public search, then read its homepage, dedicated KakoBuy page and About page. The homepage links directly to the dedicated page, establishing a defensible source for this candidate. Puro Classico describes itself as an independent directory of third-party marketplace listings. This is publisher self-description, not verified corporate identity; no individual author or legal operator was established.",
+    "inclusionRationale": "The dedicated source explicitly identifies itself as a KakoBuy spreadsheet and displays a web catalog with named listings, prices, categories and Buy controls. Its explanatory text connects this agent-specific view to the broader Puro Classico catalog. It therefore fits an independent source archive as a catalog-viewer, rather than a downloadable master-sheet or a batch log. Inclusion documents this public source's existence and format, not its recommendations or merchandise.",
+    "auditScope": "On 7 December 2026, read public text from the dedicated KakoBuy page, homepage and About page; also read a search-discovered Beacons profile. No login, forms, agent selection or other interaction was used. No individual product page, outbound purchase link or QC image was tested. Product links tested: zero. Source-checked means the source pages were readable, not that items, authenticity, availability, prices, QC evidence or destination links were validated.",
+    "curatorNote": "Preserve the candidate's familiar title, but label its actual format as a web catalog. The publisher says it does not sell, stock or ship goods and discloses commissions from shopping-agent links. Those disclosures matter when interpreting its recommendations. Treat catalog-size figures, freshness labels, link-check schedules and buyer-QC assertions as publisher claims only. Archive inclusion is neither a store listing nor an endorsement of Puro Classico, KakoBuy, sellers or products.",
+    "productLinksTested": 0,
+    "evidenceUrls": [
+      "https://www.puroclassico.com/kakobuy-spreadsheet",
+      "https://www.puroclassico.com/",
+      "https://www.puroclassico.com/about",
+      "https://beacons.ai/puroclassico"
+    ],
+    "unverifiedClaims": [
+      "Catalog totals and QC-photo totals are publisher claims and differ across the pages read; no total was independently counted or adopted as verified.",
+      "The dedicated page's update date, last-link-check date, recent-addition count and weekly link-check schedule were not independently verified.",
+      "Claims that QC photos are genuine buyer or warehouse photographs, and claims about catalog rankings or curation quality, were not independently verified.",
+      "No product correctness, authenticity, availability, seller reliability, current price or working destination link was verified.",
+      "Publisher statements about KakoBuy fees, shipping, customs, storage, inspection and coupon offers were outside this source audit and were not verified.",
+      "The publisher's independence, funding model and sourcing descriptions are self-reported; the individual author and legal operator remain unestablished.",
+      "The Beacons profile displays HaulHelper, but its relationship to the Puro Classico operator was not established and it was not used to assign authorship."
+    ],
+    "sourceUrl": "https://www.puroclassico.com/kakobuy-spreadsheet",
+    "title": "Puro Classico Kakobuy Catalog",
+    "publisher": "Puro Classico",
+    "summary": "A dedicated Kakobuy web catalog with same-domain publisher and funding disclosures.",
+    "accessioned": "2026-12-07",
+    "slug": "arch-2026-004",
+    "keywords": [
+      "Puro Classico",
+      "Kakobuy",
+      "provenance",
+      "spreadsheet",
+      "catalog"
+    ],
+    "revisions": [
+      {
+        "at": "2026-12-07",
+        "kind": "accession",
+        "title": "Accession created · source page checked",
+        "note": "Initial local accession after the public source was read. Source identity and format were recorded; product-link functionality was not tested.",
+        "evidenceUrls": [
+          "https://www.puroclassico.com/kakobuy-spreadsheet",
+          "https://www.puroclassico.com/",
+          "https://www.puroclassico.com/about",
+          "https://beacons.ai/puroclassico"
+        ],
+        "changes": []
+      }
+    ]
+  },
+  {
+    "id": "ARCH-2026-005",
+    "author": "RepGalaxy (self-described publisher; individual author and legal ownership not established)",
+    "type": "catalog-viewer",
+    "status": "source-checked",
+    "checkedAt": "2026-12-07",
+    "provenance": "The public homepage at https://repgalaxy.com/ identifies the resource as RepGalaxy and presents product cards, category navigation, and Kakobuy shopping links. Its same-domain guide at https://repgalaxy.com/how-to describes RepGalaxy as a product discovery platform and explains its catalog workflow. This coherent publisher-controlled presentation supports selecting the .com homepage for this candidate. The attribution is to the self-described publisher only; individual authorship, legal ownership, and relationships to similarly named domains were not established.",
+    "inclusionRationale": "This source is relevant to an independent Kakobuy archive because its public interface organizes product discovery and exposes Kakobuy destinations alongside category browsing and QC-labelled links. The observed resource is a web catalog, so catalog-viewer is more accurate than treating the candidate’s spreadsheet wording as proof of a master sheet. Inclusion documents a discoverable publisher resource; it does not recommend the platform, endorse replica merchandise, or validate any listing.",
+    "auditScope": "Read the public homepage extraction and the complete English how-to guide on 2026-12-07. The homepage extraction was partial because repeated product cards exceeded the inline return limit; its visible interface and the guide supported classification. No individual product page, external shopping destination, QC gallery, checkout, or account was tested. Source-checked means the source pages were read, not that items, authenticity, prices, availability, or product links were verified. Product links tested: zero.",
+    "curatorNote": "Preserve this entry as a dated source reference, not a store recommendation or authenticity assurance. The publisher’s footer says it does not sell or ship products and discloses possible affiliate commissions; observed shopping URLs also contain an affiliate-code parameter. Treat these as source disclosures rather than independently audited business facts. Do not convert catalog-size, QC, or update-frequency marketing into archive guarantees, and do not infer migration history from other similarly named domains.",
+    "productLinksTested": 0,
+    "evidenceUrls": ["https://repgalaxy.com/", "https://repgalaxy.com/how-to"],
+    "unverifiedClaims": [
+      "Catalog-size and QC-photo-count figures displayed by the publisher were not independently counted or verified.",
+      "The publisher’s weekly link-check statement and any other freshness or update-frequency claim were not verified.",
+      "QC-photo provenance, product quality, authenticity, prices, availability, and working external product links were not verified.",
+      "Shopping-agent service descriptions, processing and delivery estimates, coupon terms, and costs in the guide were not verified.",
+      "Individual authorship, legal ownership, affiliate arrangements, and relationships to similarly named domains were not independently established.",
+      "No historical dead-link or domain-migration claim was investigated or verified."
+    ],
+    "sourceUrl": "https://repgalaxy.com/",
+    "title": "RepGalaxy Discovery Catalog",
+    "publisher": "RepGalaxy",
+    "summary": "A multi-agent discovery catalog with Kakobuy destinations and a same-domain usage guide.",
+    "accessioned": "2026-12-07",
+    "slug": "arch-2026-005",
+    "keywords": [
+      "RepGalaxy",
+      "Kakobuy",
+      "provenance",
+      "spreadsheet",
+      "catalog"
+    ],
+    "revisions": [
+      {
+        "at": "2026-12-07",
+        "kind": "accession",
+        "title": "Accession created · source page checked",
+        "note": "Initial local accession after the public source was read. Source identity and format were recorded; product-link functionality was not tested.",
+        "evidenceUrls": [
+          "https://repgalaxy.com/",
+          "https://repgalaxy.com/how-to"
+        ],
+        "changes": []
+      }
+    ]
+  }
+]

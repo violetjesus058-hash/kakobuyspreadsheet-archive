@@ -1,0 +1,76 @@
+{
+  "routes": [
+    {
+      "path": "/",
+      "title": "Kakobuy Spreadsheet Archive"
+    },
+    {
+      "path": "/archive",
+      "title": "Source accessions"
+    },
+    {
+      "path": "/methodology",
+      "title": "Inclusion and audit method"
+    },
+    {
+      "path": "/status",
+      "title": "Source check status"
+    },
+    {
+      "path": "/changelog",
+      "title": "Accession and revision notes"
+    },
+    {
+      "path": "/submit-source",
+      "title": "Submit a source or report a link"
+    },
+    {
+      "path": "/about",
+      "title": "About the archive"
+    },
+    {
+      "path": "/privacy-policy",
+      "title": "Privacy policy"
+    },
+    {
+      "path": "/records/arch-2026-001",
+      "title": "RIVORA Kakobuy Catalog View"
+    },
+    {
+      "path": "/records/arch-2026-002",
+      "title": "KakoBuy QC Sheet"
+    },
+    {
+      "path": "/records/arch-2026-003",
+      "title": "KKSpread Source Index"
+    },
+    {
+      "path": "/records/arch-2026-004",
+      "title": "Puro Classico Kakobuy Catalog"
+    },
+    {
+      "path": "/records/arch-2026-005",
+      "title": "RepGalaxy Discovery Catalog"
+    },
+    {
+      "path": "/types/master-sheets",
+      "title": "Master Sheets"
+    },
+    {
+      "path": "/types/category-indexes",
+      "title": "Category Indexes"
+    },
+    {
+      "path": "/types/batch-logs",
+      "title": "Batch & Factory Logs"
+    },
+    {
+      "path": "/types/community-curations",
+      "title": "Community Curations"
+    },
+    {
+      "path": "/types/catalog-viewers",
+      "title": "Catalog Viewers"
+    }
+  ]
+}

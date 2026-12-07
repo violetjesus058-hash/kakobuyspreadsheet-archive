@@ -1,0 +1,24 @@
+{
+  "id": "ARCH-2026-006",
+  "name": "A genuine public r/FashionReps Kakobuy spreadsheet curation discussion",
+  "url": "",
+  "author": "Not established",
+  "type": "unclassified",
+  "status": "not-located",
+  "checkedAt": "2026-12-07",
+  "provenance": "No defensible canonical URL was established for the requested candidate in this bounded discovery check. Two original r/FashionReps pages were read: a spreadsheet-sharing thread whose publisher explicitly describes it as Pandabuy-specific, and a Kakobuy item-QC question. Kakobuy spreadsheet references in their separate recommendation sections do not establish that either original discussion concerns Kakobuy spreadsheet curation. The candidate's publisher therefore remains not established; the rejected pages are documented in evidenceUrls.",
+  "inclusionRationale": "Do not include this candidate as a published archive source yet. A community discussion could be useful evidence of how spreadsheet lists are assembled and questioned, but the actual discussion must support that description. Neither original page examined meets both the Kakobuy and spreadsheet-curation requirements. Keeping the candidate not-located avoids misattributing unrelated recommendations to r/FashionReps or silently substituting a different subreddit.",
+  "auditScope": "The check used three public search calls and fetched two original Reddit discussion pages, reading their relevant post bodies and visible comments while distinguishing recommendation sections. One extraction was partial; the other reported success. No spreadsheet, item listing, or QC-share destination was opened, and no product links were sampled or tested. This is a discovery outcome, not a source-checked archive entry, authenticity assessment, purchasing recommendation, or finding that any source is dead.",
+  "curatorNote": "Retain this only as an unresolved research candidate, with an empty URL and no assigned author or source classification. A future inclusion would require reading a genuine public r/FashionReps discussion that actually addresses Kakobuy spreadsheet curation. Do not treat this limited search as proof that none exists. Recommendation widgets, marketing counts, update promises, and unrelated posts cannot supply the missing provenance or justify an endorsement.",
+  "productLinksTested": 0,
+  "evidenceUrls": [
+    "https://www.reddit.com/r/FashionReps/comments/12wkw8m/wanted_to_share_my_spreadsheet_with_u_guys_3/",
+    "https://www.reddit.com/r/FashionReps/comments/1sfocx9/kakobuyqc/"
+  ],
+  "unverifiedClaims": [
+    "The existence and canonical URL of the specifically requested r/FashionReps Kakobuy spreadsheet curation discussion were not established.",
+    "No publisher identity, spreadsheet ownership, or affiliation is established for this unresolved candidate.",
+    "No item correctness, authenticity, product-link functionality, marketing count, update frequency, or historical dead/migration claim was verified."
+  ],
+  "evidencePath": "/home/ubuntu/new-repos-dec2026/archive-research/ARCH-2026-006.md"
+}

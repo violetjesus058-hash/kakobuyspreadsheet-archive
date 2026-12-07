@@ -1,0 +1,27 @@
+{
+  "id": "ARCH-2026-005",
+  "name": "RepGalaxy Kakobuy spreadsheet resource",
+  "url": "https://repgalaxy.com/",
+  "author": "RepGalaxy (self-described publisher; individual author and legal ownership not established)",
+  "type": "catalog-viewer",
+  "status": "source-checked",
+  "checkedAt": "2026-12-07",
+  "provenance": "The public homepage at https://repgalaxy.com/ identifies the resource as RepGalaxy and presents product cards, category navigation, and Kakobuy shopping links. Its same-domain guide at https://repgalaxy.com/how-to describes RepGalaxy as a product discovery platform and explains its catalog workflow. This coherent publisher-controlled presentation supports selecting the .com homepage for this candidate. The attribution is to the self-described publisher only; individual authorship, legal ownership, and relationships to similarly named domains were not established.",
+  "inclusionRationale": "This source is relevant to an independent Kakobuy archive because its public interface organizes product discovery and exposes Kakobuy destinations alongside category browsing and QC-labelled links. The observed resource is a web catalog, so catalog-viewer is more accurate than treating the candidate’s spreadsheet wording as proof of a master sheet. Inclusion documents a discoverable publisher resource; it does not recommend the platform, endorse replica merchandise, or validate any listing.",
+  "auditScope": "Read the public homepage extraction and the complete English how-to guide on 2026-12-07. The homepage extraction was partial because repeated product cards exceeded the inline return limit; its visible interface and the guide supported classification. No individual product page, external shopping destination, QC gallery, checkout, or account was tested. Source-checked means the source pages were read, not that items, authenticity, prices, availability, or product links were verified. Product links tested: zero.",
+  "curatorNote": "Preserve this entry as a dated source reference, not a store recommendation or authenticity assurance. The publisher’s footer says it does not sell or ship products and discloses possible affiliate commissions; observed shopping URLs also contain an affiliate-code parameter. Treat these as source disclosures rather than independently audited business facts. Do not convert catalog-size, QC, or update-frequency marketing into archive guarantees, and do not infer migration history from other similarly named domains.",
+  "productLinksTested": 0,
+  "evidenceUrls": [
+    "https://repgalaxy.com/",
+    "https://repgalaxy.com/how-to"
+  ],
+  "unverifiedClaims": [
+    "Catalog-size and QC-photo-count figures displayed by the publisher were not independently counted or verified.",
+    "The publisher’s weekly link-check statement and any other freshness or update-frequency claim were not verified.",
+    "QC-photo provenance, product quality, authenticity, prices, availability, and working external product links were not verified.",
+    "Shopping-agent service descriptions, processing and delivery estimates, coupon terms, and costs in the guide were not verified.",
+    "Individual authorship, legal ownership, affiliate arrangements, and relationships to similarly named domains were not independently established.",
+    "No historical dead-link or domain-migration claim was investigated or verified."
+  ],
+  "evidencePath": "/home/ubuntu/new-repos-dec2026/archive-research/ARCH-2026-005.md"
+}

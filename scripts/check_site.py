@@ -1,0 +1,209 @@
+from collections import Counter
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlsplit
+import json
+import subprocess
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[1]
+DIST = ROOT / '.vitepress/dist'
+ORIGIN = 'https://kakobuyspreadsheet-archive.com'
+VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr'}
+
+
+class Node:
+    def __init__(self, tag='', attrs=(), parent=None):
+        self.tag, self.attrs, self.parent, self.children = tag, dict(attrs), parent, []
+
+    def all(self, tag=None):
+        result = []
+        for child in self.children:
+            if isinstance(child, Node):
+                if tag is None or child.tag == tag:
+                    result.append(child)
+                result.extend(child.all(tag))
+        return result
+
+    def text(self):
+        return ' '.join(' '.join(c.text() if isinstance(c, Node) else c for c in self.children).split())
+
+    def has_class(self, name):
+        return name in self.attrs.get('class', '').split()
+
+
+class Document(HTMLParser):
+    def __init__(self, source):
+        super().__init__(convert_charrefs=True)
+        self.root = Node()
+        self.current = self.root
+        self.feed(source)
+
+    def handle_starttag(self, tag, attrs):
+        node = Node(tag, attrs, self.current)
+        self.current.children.append(node)
+        if tag not in VOID:
+            self.current = node
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        if tag not in VOID:
+            self.handle_endtag(tag)
+
+    def handle_endtag(self, tag):
+        node = self.current
+        while node.parent:
+            if node.tag == tag:
+                self.current = node.parent
+                return
+            node = node.parent
+
+    def handle_data(self, data):
+        self.current.children.append(data)
+
+
+def page_file(route):
+    return DIST / ('index.html' if route == '/' else route[1:] + '.html')
+
+
+def meta(doc, name, attr='name'):
+    entries = [n.attrs.get('content', '') for n in doc.all('meta') if n.attrs.get(attr) == name]
+    assert len(entries) == 1, (name, entries)
+    return entries[0]
+
+
+def by_class(doc, cls):
+    return [node for node in doc.all() if node.has_class(cls)]
+
+
+def main():
+    assert DIST.is_dir(), 'Run pnpm run build first'
+    routes = [entry['path'] for entry in json.loads((DIST / 'manus-routes.json').read_text())['routes']]
+    model = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', "import {records,types,statuses,faq} from './.vitepress/theme/site-data.js'; console.log(JSON.stringify({records,types,statuses,faq}))"], cwd=ROOT))
+    records = model['records']
+    expected_routes = {'/', '/archive', '/methodology', '/status', '/changelog', '/submit-source', '/about', '/privacy-policy'} | {'/records/' + r['slug'] for r in records} | {'/types/' + t['slug'] for t in model['types']}
+    assert len(routes) == len(set(routes)) and set(routes) == expected_routes
+    assert len(records) == len({r['id'] for r in records})
+    for record in records:
+        assert record['sourceUrl'] in record['evidenceUrls']
+        assert record['status'] in {s['key'] for s in model['statuses']}
+        assert record['type'] in {t['key'] for t in model['types']}
+        assert isinstance(record['productLinksTested'], int) and record['productLinksTested'] >= 0
+        assert record['revisions'], (record['id'], 'revision evidence required')
+        for revision in record['revisions']:
+            assert revision['at'] and revision['evidenceUrls']
+            assert isinstance(revision['changes'], list)
+            if revision['kind'] == 'accession':
+                assert not revision['changes'], 'Initial accessions cannot claim earlier-field differences'
+        for field in ['provenance', 'inclusionRationale', 'auditScope', 'curatorNote']:
+            assert len(record[field]) > 200, (record['id'], field)
+        if record.get('replacementId'):
+            assert record['replacementId'] != record['id']
+            assert record['replacementId'] in {r['id'] for r in records}
+            assert record.get('replacementEvidence', '').strip(), 'A successor requires recorded evidence'
+            assert record['status'] in {'superseded', 'dead'}
+    docs = {route: Document(page_file(route).read_text()).root for route in routes}
+    ids = {route: {n.attrs['id'] for n in doc.all() if 'id' in n.attrs} for route, doc in docs.items()}
+    titles, descriptions = [], []
+    product_count = 0
+    for route, doc in docs.items():
+        assert doc.all('html')[0].attrs.get('lang') == 'en'
+        assert len(doc.all('title')) == 1
+        title = doc.all('title')[0].text()
+        description = meta(doc, 'description')
+        assert 30 <= len(title) <= 60, (route, 'title', len(title))
+        assert 80 <= len(description) <= 160, (route, 'description', len(description))
+        titles.append(title)
+        descriptions.append(description)
+        assert len(doc.all('h1')) == 1, (route, 'H1')
+        assert doc.all('h2'), (route, 'H2')
+        assert [n.attrs.get('href') for n in doc.all('link') if n.attrs.get('rel') == 'canonical'] == [ORIGIN + route]
+        assert meta(doc, 'og:title', 'property') == title
+        assert meta(doc, 'og:description', 'property') == description
+        assert meta(doc, 'og:url', 'property') == ORIGIN + route
+        assert meta(doc, 'twitter:title') == title and meta(doc, 'twitter:description') == description
+        assert meta(doc, 'og:image', 'property') == ORIGIN + '/images/archive-mark.png'
+        assert not [n for n in doc.all('meta') if n.attrs.get('name') == 'google-site-verification']
+        assert len(doc.all('main')) == 1 and len(doc.all('main')[0].text().split()) >= 130, (route, 'static substantive body')
+        page_ids = [n.attrs['id'] for n in doc.all() if 'id' in n.attrs]
+        assert not [key for key, count in Counter(page_ids).items() if count > 1], (route, 'duplicate IDs')
+        for button in doc.all('button'):
+            if button.attrs.get('aria-controls'):
+                assert button.attrs['aria-controls'] in ids[route], (route, 'missing controlled panel')
+        footer = doc.all('footer')
+        assert len(footer) == 1
+        disclosure = by_class(footer[0], 'archive-footer__disclosures')
+        assert len(disclosure) == 1 and len(disclosure[0].all('p')) == 2
+        assert 'Submit a source / report a dead link' in footer[0].text()
+        for image in doc.all('img'):
+            assert image.attrs.get('alt', '').strip()
+            source = image.attrs.get('src', '')
+            assert source.startswith('/') and (DIST / unquote(urlsplit(source).path).lstrip('/')).is_file(), (route, source)
+        for link in doc.all('link'):
+            href = link.attrs.get('href', '')
+            if href.startswith('/'):
+                assert (DIST / urlsplit(href).path.lstrip('/')).is_file(), (route, href)
+        for anchor in doc.all('a'):
+            href = anchor.attrs.get('href', '')
+            assert href and not href.startswith('javascript:'), (route, href)
+            parsed = urlsplit(href)
+            if parsed.hostname == 'productsite-8wf.pages.dev':
+                query = parse_qs(parsed.query)
+                assert query.get('view') == ['styles'] and query.get('platform') == ['kakobuy']
+                assert query.get('utm_source') == ['kakobuy_archive'] and query.get('utm_medium') == ['referral']
+                assert len(query.get('utm_campaign', [])) == 1
+                assert set(query) <= {'view', 'platform', 'category', 'brand', 'utm_source', 'utm_medium', 'utm_campaign'}
+                assert anchor.attrs.get('target') == '_blank'
+                assert set(anchor.attrs.get('rel', '').split()) == {'nofollow', 'sponsored', 'noopener', 'noreferrer'}
+                product_count += 1
+            elif parsed.scheme in {'https', 'http'}:
+                assert anchor.attrs.get('target') == '_blank', (route, href, 'new tab')
+                assert {'noopener', 'noreferrer'} <= set(anchor.attrs.get('rel', '').split())
+            elif not parsed.scheme and not parsed.netloc:
+                target = unquote(parsed.path) or route
+                assert target in routes, (route, 'unknown internal route', href)
+                if parsed.fragment:
+                    assert unquote(parsed.fragment) in ids[target], (route, 'missing anchor', href)
+        scripts = [n for n in doc.all('script') if n.attrs.get('type') == 'application/ld+json']
+        assert len(scripts) == 1
+        schema = json.loads(''.join(c for c in scripts[0].children if isinstance(c, str)))
+        if route == '/':
+            assert 'Kakobuy Spreadsheet Archive' in doc.all('h1')[0].text().replace('.', '')
+            assert schema['@type'] == 'FAQPage'
+            details = doc.all('details')
+            assert len(details) == len(model['faq']) == len(schema['mainEntity'])
+            for detail, faq, item in zip(details, model['faq'], schema['mainEntity']):
+                assert detail.all('summary')[0].text().rstrip(' +') == faq['question'] == item['name']
+                assert detail.all('p')[0].text() == faq['answer'] == item['acceptedAnswer']['text']
+        else:
+            assert schema['@type'] == 'BreadcrumbList' and schema['itemListElement'][-1]['item'] == ORIGIN + route
+        if route.startswith('/records/'):
+            record = next(r for r in records if route.endswith(r['slug']))
+            for heading in ['Provenance', 'Inclusion Rationale', 'Audit Scope', 'Curator Note']:
+                assert heading in [h.text() for h in doc.all('h2')]
+            assert record['provenance'] in doc.all('main')[0].text()
+        if route.startswith('/types/'):
+            kind = next(t for t in model['types'] if route.endswith(t['slug']))
+            assert len(by_class(doc, 'record-row')) == len([r for r in records if r['type'] == kind['key']])
+        print(f'PASS {route}: static body, metadata, source context, links, footer and schema')
+    assert len(set(titles)) == len(routes) and len(set(descriptions)) == len(routes)
+    locations = [n.text for n in ET.parse(DIST / 'sitemap.xml').getroot().iter() if n.tag.endswith('}loc')]
+    assert set(locations) == {ORIGIN + route for route in routes}
+    for name in ['README', 'plan', 'TODO', 'DEVELOPMENT-CONSTRAINTS']:
+        assert not (DIST / (name + '.html')).exists()
+    assert not (DIST / 'scripts').exists()
+    error = Document((DIST / '404.html').read_text()).root
+    assert meta(error, 'robots') == 'noindex, follow' and len(error.all('h1')) == 1
+    assert 'This shelf is empty.' in error.text()
+    for resource in ['favicon.png', 'favicon.ico', 'images/archive-mark.png', 'fonts/ibm-plex-sans.ttf', 'fonts/newsreader/Newsreader.ttf', 'fonts/newsreader/OFL.txt', 'fonts/ibm-plex-mono/IBMPlexMono-Regular.ttf', 'fonts/ibm-plex-mono/OFL.txt', 'robots.txt', '_headers', '_redirects']:
+        assert (DIST / resource).is_file(), resource
+    headers = (DIST / '_headers').read_text()
+    assert 'X-Frame-Options' not in headers and 'frame-ancestors' not in headers
+    assert ORIGIN + '/sitemap.xml' in (DIST / 'robots.txt').read_text()
+    css = (ROOT / '.vitepress/theme/custom.css').read_text()
+    assert 'prefers-reduced-motion' in css and '@media' in css
+    print(f'PASS: {len(routes)} routes; {len(records)} real source records; {product_count} compliant catalog anchors; exact sitemap and self-hosted resources.')
+
+
+if __name__ == '__main__':
+    main()
