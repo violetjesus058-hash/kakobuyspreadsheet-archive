@@ -585,7 +585,15 @@ def main():
         assert meta(doc, 'og:url', 'property') == ORIGIN + route
         assert meta(doc, 'twitter:title') == title and meta(doc, 'twitter:description') == description
         assert meta(doc, 'og:image', 'property') == ORIGIN + '/images/archive-mark.png'
-        assert not [n for n in doc.all('meta') if n.attrs.get('name') == 'google-site-verification']
+        verification = [n for n in doc.all('meta') if n.attrs.get('name') == 'google-site-verification']
+        if route == '/':
+            assert len(verification) == 1, (route, 'verification count', len(verification))
+            assert verification[0].attrs.get('content') == 'S41krA66FJtpTTS42m5-aWxuN69MKYBp7R0sWuZBWg4'
+            assert verification[0].parent.tag == 'head', 'Verification must be inside head'
+            html = page_file(route).read_text()
+            assert html.index('name="google-site-verification"') < html.index('</head>') < html.index('<body')
+        else:
+            assert not verification, (route, 'homepage-only verification leaked to inner page')
         assert len(doc.all('main')) == 1 and len(doc.all('main')[0].text().split()) >= 130, (route, 'static substantive body')
         page_ids = [n.attrs['id'] for n in doc.all() if 'id' in n.attrs]
         assert not [key for key, count in Counter(page_ids).items() if count > 1], (route, 'duplicate IDs')
